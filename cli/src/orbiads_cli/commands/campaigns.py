@@ -228,7 +228,14 @@ def attach_creatives(
     file: str = typer.Option(None, "--file", "-f", hidden=True),
 ):
     """Not available from the CLI (MCP-only): campaign(action="create_licas")."""
-    _mcp_only("attach-creatives", 'campaign(action="create_licas", ...)')
+    _mcp_only(
+        "attach-creatives",
+        'campaign(action="create_licas", ...)',
+        alternative=(
+            f"orbiads licas create --line-item-id {line_item_id} --creative-id <ID> "
+            "[--creative-id <ID> ...] (attaches existing creatives to the line item)"
+        ),
+    )
 
 
 @app.command()

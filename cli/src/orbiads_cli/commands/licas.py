@@ -1,14 +1,16 @@
 """Manage LICAs (line-item creative associations) — Story 62.1.
 
-Wraps the 5 LICA Tier B routes added in
-the server-side LICA API, plus the irreversible `delete-permanent` (Story 116-1).
+Wraps the LICA Tier B routes of the server-side LICA API: `create` (attach existing
+creatives to line items), list / update / deactivate / delete, plus the irreversible
+`delete-permanent` (Story 116-1).
 """
 
 from __future__ import annotations
 
 import json as _json
 import os
-from typing import Optional
+import re
+from typing import List, Optional
 
 import typer
 
@@ -130,6 +132,84 @@ def batch(
     payload = _load_json_payload(file)
     try:
         data = get_client().post("/api/gam/licas/batch", json=payload)
+        render_detail(data, ctx.obj)
+    except CliApiError as e:
+        handle_error(e)
+
+
+_SIZE_RE = re.compile(r"^(\d+)x(\d+)$", re.IGNORECASE)
+
+
+@app.command()
+def create(
+    ctx: typer.Context,
+    line_item_ids: List[int] = typer.Option(
+        ..., "--line-item-id", help="Line item ID (repeatable)"
+    ),
+    creative_ids: List[int] = typer.Option(
+        ..., "--creative-id", help="Creative ID (repeatable)"
+    ),
+    weights: Optional[List[int]] = typer.Option(
+        None,
+        "--weight",
+        help="MANUAL-rotation weight, one per --creative-id in the same order "
+        "(the line item must use creativeRotationType=MANUAL)",
+    ),
+    sizes: Optional[List[str]] = typer.Option(
+        None,
+        "--size",
+        help="LICA size override WxH (repeatable). Omit to let the line item's "
+        "creative placeholders drive the size",
+    ),
+    status: str = typer.Option("ACTIVE", "--status", help="ACTIVE (default) or INACTIVE"),
+    dry_run: bool = typer.Option(
+        False, "--dry-run", help="Preview the associations without creating them"
+    ),
+    confirmation_token: Optional[str] = typer.Option(
+        None,
+        "--confirmation-token",
+        help="Create exactly the previewed associations (token of a --dry-run, same options)",
+    ),
+):
+    """Attach existing creatives to line items: every creative x every line item (free).
+
+    GAM refuses a pair that already exists: check with `licas list` first when unsure.
+    Undo with `licas deactivate` (reversible) or `licas delete-permanent`.
+    """
+    if dry_run and confirmation_token:
+        typer.echo("Error: use either --dry-run or --confirmation-token, not both.", err=True)
+        raise typer.Exit(code=2)
+    if weights and len(weights) != len(creative_ids):
+        typer.echo(
+            f"Error: {len(weights)} --weight for {len(creative_ids)} --creative-id; "
+            "give one weight per creative, in the same order.",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    parsed_sizes: list[dict] | None = None
+    if sizes:
+        parsed_sizes = []
+        for raw in sizes:
+            match = _SIZE_RE.match(raw.strip())
+            if not match:
+                typer.echo(f"Error: --size must be WxH (got: {raw})", err=True)
+                raise typer.Exit(code=2)
+            parsed_sizes.append({"width": int(match.group(1)), "height": int(match.group(2))})
+    body: dict = {
+        "lineItemIds": line_item_ids,
+        "creativeIds": creative_ids,
+        "status": status.upper(),
+    }
+    if weights:
+        body["weights"] = weights
+    if parsed_sizes is not None:
+        body["sizes"] = parsed_sizes
+    if dry_run:
+        body["dryRun"] = True
+    if confirmation_token:
+        body["confirmationToken"] = confirmation_token
+    try:
+        data = get_client().post("/api/gam/licas", json=body)
         render_detail(data, ctx.obj)
     except CliApiError as e:
         handle_error(e)

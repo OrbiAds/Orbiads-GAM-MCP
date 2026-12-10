@@ -1,8 +1,8 @@
 {
   "total_tools": 291,
   "counts": {
-    "FULL": 206,
-    "EXEMPT": 85
+    "FULL": 209,
+    "EXEMPT": 82
   },
   "per_area": {
     "ad_review": {
@@ -34,7 +34,8 @@
       "EXEMPT": 1
     },
     "campaign_ops": {
-      "EXEMPT": 14
+      "EXEMPT": 13,
+      "FULL": 1
     },
     "creative_qa": {
       "FULL": 7,
@@ -44,8 +45,8 @@
       "FULL": 1
     },
     "creatives": {
-      "FULL": 43,
-      "EXEMPT": 4
+      "FULL": 45,
+      "EXEMPT": 2
     },
     "dai_skill": {
       "EXEMPT": 1
@@ -310,6 +311,7 @@
     "jobs get",
     "jobs list",
     "licas batch",
+    "licas create",
     "licas deactivate",
     "licas delete",
     "licas delete-permanent",
@@ -1021,12 +1023,12 @@
       "tool": "create_licas",
       "module": "campaign_ops",
       "area": "campaign_ops",
-      "rest": "NO-REST",
-      "cli": null,
+      "rest": "POST /api/gam/licas",
+      "cli": "licas create",
       "sub_actions": null,
-      "exempt": "Story 100.14 — LICA creation is MCP-only (campaign.create_licas). `campaigns attach-creatives` is an honest-failure stub (exit 1); NOT CLI coverage.",
-      "status": "EXEMPT",
-      "cli_present": null
+      "exempt": null,
+      "status": "FULL",
+      "cli_present": true
     },
     {
       "tool": "create_line_items_batch",
@@ -1308,23 +1310,23 @@
       "tool": "associate_creative",
       "module": "creatives",
       "area": "creatives",
-      "rest": "NO-REST",
-      "cli": null,
+      "rest": "POST /api/gam/licas",
+      "cli": "licas create",
       "sub_actions": null,
-      "exempt": "Story 100.14 — LICA association is MCP-only (campaign.create_licas); REST route removed from the READ-only campaigns router.",
-      "status": "EXEMPT",
-      "cli_present": null
+      "exempt": null,
+      "status": "FULL",
+      "cli_present": true
     },
     {
       "tool": "bulk_associate_creatives",
       "module": "creatives",
       "area": "creatives",
-      "rest": "NO-REST",
-      "cli": null,
+      "rest": "POST /api/gam/licas",
+      "cli": "licas create",
       "sub_actions": null,
-      "exempt": "Story 100.14 — LICA association is MCP-only (campaign.create_licas); REST route removed from the READ-only campaigns router.",
-      "status": "EXEMPT",
-      "cli_present": null
+      "exempt": null,
+      "status": "FULL",
+      "cli_present": true
     },
     {
       "tool": "bulk_upload_creatives",

@@ -115,7 +115,7 @@ tools:
   archive_campaign:        {area: campaign_ops, rest: "NO-REST", cli: null, exempt: "Audit repair 2026-11-23 — MCP campaign.pause/archive act on the campaign's OWN line items (job resourceManifest); no REST read exposes them (live-recap and GET /api/campaigns/{id} return every line item of the order, which may be shared). The CLI command is an honest-failure stub (exit 1), NOT coverage; use `line-items lifecycle --ids` on explicit IDs."}
   update_campaign:         {area: campaign_ops, rest: "NO-REST", cli: null, exempt: "Story 100.14 — campaign update is MCP-only (campaign.update). `campaigns update` exists only as an honest-failure stub (exit 1, points to MCP); it is NOT CLI coverage."}
   create_line_items_batch: {area: campaign_ops, rest: "NO-REST", cli: null, exempt: "Story 100.14 — line-item creation is MCP-only (campaign.create_line_items_batch). `campaigns add-line-items` is an honest-failure stub (exit 1); NOT CLI coverage."}
-  create_licas:            {area: campaign_ops, rest: "NO-REST", cli: null, exempt: "Story 100.14 — LICA creation is MCP-only (campaign.create_licas). `campaigns attach-creatives` is an honest-failure stub (exit 1); NOT CLI coverage."}
+  create_licas:            {area: campaign_ops, rest: "POST /api/gam/licas", cli: "licas create"}  # repair-cli-lica-create: one creative x N line items = same SOAP create; `campaigns attach-creatives` stays an honest-failure stub pointing here
   rollback_resources:      {area: campaign_ops, rest: "NO-REST", cli: null, exempt: "Story 100.14 — campaign rollback/recover is MCP-only (campaign.rollback). `campaigns recover` is an honest-failure stub (exit 1); NOT CLI coverage."}
   plan_deployment_action:  {area: campaign_ops, rest: "NO-REST", cli: null, exempt: "Repair 2026-11-23 — `/mcp/` only accepts FastMCP OAuth tokens (not the CLI Firebase token) and `/mcp` answers 307; the CLI command is an honest-failure stub (exit 1), NOT CLI coverage."} # 100.8 MCP parent only
   deploy_media_action:     {area: campaign_ops, rest: "NO-REST", cli: null, exempt: "Repair 2026-11-23 — `/mcp/` only accepts FastMCP OAuth tokens (not the CLI Firebase token) and `/mcp` answers 307; the CLI command is an honest-failure stub (exit 1), NOT CLI coverage."}       # 100.8 MCP parent only
@@ -210,8 +210,8 @@ tools:
   create_audio_creative:        {area: creatives, rest: "POST /api/creatives/upload-audio", cli: "creatives upload-audio"}  # 61.7
   create_image_creative:        {area: creatives, rest: "POST /api/creatives/upload-images", cli: "creatives upload-images"}  # 61.7
   create_classic_native_creative: {area: creatives, rest: "POST /api/creatives/upload-native-classic", cli: "creatives upload-native-classic"}  # 61.7
-  associate_creative:           {area: creatives, rest: "NO-REST", cli: null, exempt: "Story 100.14 — LICA association is MCP-only (campaign.create_licas); REST route removed from the READ-only campaigns router."}     # 61.4 capability parity
-  bulk_associate_creatives:     {area: creatives, rest: "NO-REST", cli: null, exempt: "Story 100.14 — LICA association is MCP-only (campaign.create_licas); REST route removed from the READ-only campaigns router."}     # 61.4 capability parity
+  associate_creative:           {area: creatives, rest: "POST /api/gam/licas", cli: "licas create"}  # repair-cli-lica-create (single pair = 1x1 cartesian)
+  bulk_associate_creatives:     {area: creatives, rest: "POST /api/gam/licas", cli: "licas create"}  # repair-cli-lica-create
   get_campaign_preview_links:   {area: creatives, rest: "POST /api/creatives/{job_id}/gam-preview-link", cli: "preview campaign"}  # 61.7
   update_creative:              {area: creatives, rest: "PATCH /api/gam/creatives/{creative_id}", cli: "creatives update"}  # 62.1
   get_creative_preview_url:     {area: creatives, rest: "GET /api/gam/creatives/{creative_id}/preview-url", cli: "creatives preview-url"}  # 62.1

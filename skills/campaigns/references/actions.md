@@ -11,7 +11,7 @@ user-invocable: false
 
 # OrbiAds GAM — Campaign Operations & Creative QA: Action Catalogue
 
-Full per-tool action reference for the [`orbiads-campaigns`](../SKILL.md) skill. 154 actions across 12 parent tool(s); CLI coverage 99/154 actions.
+Full per-tool action reference for the [`orbiads-campaigns`](../SKILL.md) skill. 154 actions across 12 parent tool(s); CLI coverage 102/154 actions.
 
 **CLI column:** `orbiads <command>` = available on the CLI surface (joined from `cli/parity-matrix.json`); `MCP-only` = no CLI command — call the MCP action (or web app) instead. The two surfaces share the same billing guard and preview → confirm → execute contract.
 
@@ -34,7 +34,7 @@ _Ad Review Center - search, allow, or block Ad Exchange creatives._
 _Parent campaign tool for deployment, update, rollback, and lifecycle orchestration._
 
 - **Mode:** mixed · **Actions:** 16 (13 writes, 3 reads)
-- **Surfaces:** MCP ✅ · CLI 3/16 actions
+- **Surfaces:** MCP ✅ · CLI 4/16 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
 > **Legacy wrappers:** 13 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
@@ -45,7 +45,7 @@ _Parent campaign tool for deployment, update, rollback, and lifecycle orchestrat
 | `archive_eligible` | 0 | yes | required | MCP-only |
 | `create_display` | 1 per line item (creatives x ad units) | yes | required | MCP-only |
 | `create_draft` | 0 | yes | required | MCP-only |
-| `create_licas` | 0 | yes | required | MCP-only |
+| `create_licas` | 0 | yes | required | `orbiads licas create` |
 | `create_line_items_batch` | 1 per ad unit | yes | required | MCP-only |
 | `create_native_style` | 0.5 | yes | required | MCP-only |
 | `deploy` | 5 | yes | required | `orbiads campaigns deploy` |
@@ -142,7 +142,7 @@ _Manage GAM CreativeWrapper entities (AdUnit/Placement level wrapping) through o
 _Parent creatives tool for the Epic 68.7d catalogue refactor batch._
 
 - **Mode:** mixed · **Actions:** 34 (15 writes, 19 reads)
-- **Surfaces:** MCP ✅ · CLI 29/34 actions
+- **Surfaces:** MCP ✅ · CLI 31/34 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
 > **Legacy wrappers:** 27 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
@@ -151,8 +151,8 @@ _Parent creatives tool for the Epic 68.7d catalogue refactor batch._
 |---|---|---|---|---|
 | `archive_creative` | 0 | yes | required | `orbiads creatives archive` |
 | `archive_native_style` | 0 | yes | required | `orbiads native-styles archive` |
-| `associate_creative` | 0 | yes | required | MCP-only |
-| `bulk_associate_creatives` | 0 | yes | required | MCP-only |
+| `associate_creative` | 0 | yes | required | `orbiads licas create` |
+| `bulk_associate_creatives` | 0 | yes | required | `orbiads licas create` |
 | `create_creative_set` | 0.5 | yes | required | MCP-only |
 | `deactivate_lica` | 0 | yes | required | `orbiads licas deactivate` |
 | `delete_lica_permanently` | 0 | yes | required | `orbiads licas delete-permanent` |
