@@ -26,7 +26,8 @@ def _expected_total(has_68_7g_deals: bool, has_68_7h_campaign: bool = True) -> i
     # Base bumped through Epics 87-100: report/live-stream/catalogue additions,
     # Epic 98 B-series parents, Story 100.8 media wrappers, create_line_item, server_info,
     # and archive_eligible_campaigns (on-demand archival, commit 13840d9d).
-    return 289 + int(has_68_7g_deals) + int(has_68_7h_campaign)
+    # REST v1 GA 2026-12: +2 (pricing_rules, ad_products)
+    return 291 + int(has_68_7g_deals) + int(has_68_7h_campaign)
 
 
 @pytest.fixture(scope="module")

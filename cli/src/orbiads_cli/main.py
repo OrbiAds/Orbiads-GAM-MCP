@@ -26,6 +26,8 @@ from orbiads_cli.commands import (
     audiences,     # Story 61.7
     audit_log,     # Story 61.7
     ad_review,     # Story 88.2
+    ad_products,   # REST v1 GA 2026-12
+    pricing_rules, # REST v1 GA 2026-12
     preview,       # Story 61.7
     api,           # Generic API passthrough for migration coverage
     contacts,      # Story 62.4
@@ -99,6 +101,8 @@ app.add_typer(settings_cmd.app, name="settings")  # Story 61.7 — server-side t
 app.add_typer(audiences.app, name="audiences")    # Story 61.7
 app.add_typer(audit_log.app, name="audit")        # Story 61.7
 app.add_typer(ad_review.app, name="ad-review")    # Story 88.2
+app.add_typer(pricing_rules.app, name="pricing-rules")  # REST v1 GA 2026-12
+app.add_typer(ad_products.app, name="ad-products")      # REST v1 GA 2026-12
 app.add_typer(preview.app, name="preview")        # Story 61.7
 app.add_typer(api.app, name="api")                # Generic API passthrough
 app.add_typer(contacts.app, name="contacts")      # Story 62.4

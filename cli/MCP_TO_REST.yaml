@@ -94,6 +94,33 @@ tools:
       resend_child_publisher_invitation: {rest: "POST /api/gam/mcm/child-publishers/resend-invitation", cli: "mcm child-publishers resend-invitation"}
   live_stream:      {area: live_stream, rest: "NO-REST", cli: null, exempt: "Story 98-A6 live stream event/slate parent tool (SOAP-backed, MCP-only). The REST ad-break actions were retired with GAM REST v1 GA (2026-12-08)."}  # 98-A6
 
+  # REST v1 GA 2026-12 — pricingRules / adProducts (REST-only; reads + writes via the same route family)
+  pricing_rules:
+    area: pricing_rules
+    rest: "POST /api/gam/pricing-rules/list"
+    cli: "pricing-rules list"
+    sub_actions:
+      list: {rest: "POST /api/gam/pricing-rules/list", cli: "pricing-rules list"}
+      get: {rest: "POST /api/gam/pricing-rules/get", cli: "pricing-rules get"}
+      create: {rest: "POST /api/gam/pricing-rules/create", cli: "pricing-rules create"}
+      patch: {rest: "POST /api/gam/pricing-rules/patch", cli: "pricing-rules patch"}
+      batch_activate: {rest: "POST /api/gam/pricing-rules/batch-activate", cli: "pricing-rules activate"}
+      batch_deactivate: {rest: "POST /api/gam/pricing-rules/batch-deactivate", cli: "pricing-rules deactivate"}
+      batch_enable_target_cpm: {rest: "POST /api/gam/pricing-rules/batch-enable-target-cpm", cli: "pricing-rules enable-target-cpm"}
+  ad_products:
+    area: ad_products
+    rest: "POST /api/gam/ad-products/list"
+    cli: "ad-products list"
+    sub_actions:
+      list: {rest: "POST /api/gam/ad-products/list", cli: "ad-products list"}
+      get: {rest: "POST /api/gam/ad-products/get", cli: "ad-products get"}
+      create: {rest: "POST /api/gam/ad-products/create", cli: "ad-products create"}
+      patch: {rest: "POST /api/gam/ad-products/patch", cli: "ad-products patch"}
+      batch_create: {rest: "POST /api/gam/ad-products/batch-create", cli: "ad-products batch-create"}
+      batch_update: {rest: "POST /api/gam/ad-products/batch-update", cli: "ad-products batch-update"}
+      batch_archive: {rest: "POST /api/gam/ad-products/batch-archive", cli: "ad-products archive"}
+      batch_unarchive: {rest: "POST /api/gam/ad-products/batch-unarchive", cli: "ad-products unarchive"}
+
   # Ad Review Center (REST-only GAM feature surfaced through REST + CLI)
   ad_review_center:
     area: ad_review

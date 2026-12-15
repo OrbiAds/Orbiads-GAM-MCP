@@ -11,9 +11,28 @@ user-invocable: false
 
 # OrbiAds GAM — Programmatic Deals, Products & Companies: Action Catalogue
 
-Full per-tool action reference for the [`orbiads-deals`](../SKILL.md) skill. 96 actions across 6 parent tool(s); CLI coverage 51/96 actions.
+Full per-tool action reference for the [`orbiads-deals`](../SKILL.md) skill. 111 actions across 8 parent tool(s); CLI coverage 66/111 actions.
 
 **CLI column:** `orbiads <command>` = available on the CLI surface (joined from `cli/parity-matrix.json`); `MCP-only` = no CLI command — call the MCP action (or web app) instead. The two surfaces share the same billing guard and preview → confirm → execute contract.
+
+### `orbiads:ad_products`
+
+_Ad products (sellable packages for deals / line items) of the active GAM network — REST v1 GA._
+
+- **Mode:** mixed · **Actions:** 8 (6 writes, 2 reads)
+- **Surfaces:** MCP ✅ · CLI 8/8 actions
+- **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
+
+| Action | Cost | Write? | Confirmation token | CLI |
+|---|---|---|---|---|
+| `batch_archive` | 0.5 | yes | — | `orbiads ad-products archive` |
+| `batch_create` | 0.5 | yes | — | `orbiads ad-products batch-create` |
+| `batch_unarchive` | 0.5 | yes | — | `orbiads ad-products unarchive` |
+| `batch_update` | 0.5 | yes | — | `orbiads ad-products batch-update` |
+| `create` | 0.5 | yes | — | `orbiads ad-products create` |
+| `patch` | 0.5 | yes | — | `orbiads ad-products patch` |
+| `get` | 0 | — | — | `orbiads ad-products get` |
+| `list` | 0 | — | — | `orbiads ad-products list` |
 
 ### `orbiads:companies` (Epic 118)
 
@@ -146,6 +165,24 @@ _Dispatch Prebid.js / Header Bidding sub-actions through one MCP tool._
 | `update_line_items` | 5 | yes | required | MCP-only |
 | `inspect_existing_setup` | 0 | — | — | MCP-only |
 | `preview_batch` | 0 | — | — | `orbiads prebid preview` |
+
+### `orbiads:pricing_rules`
+
+_Pricing rules (floors / target CPM) of the active GAM network — REST v1 GA._
+
+- **Mode:** mixed · **Actions:** 7 (5 writes, 2 reads)
+- **Surfaces:** MCP ✅ · CLI 7/7 actions
+- **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
+
+| Action | Cost | Write? | Confirmation token | CLI |
+|---|---|---|---|---|
+| `batch_activate` | 0.5 | yes | — | `orbiads pricing-rules activate` |
+| `batch_deactivate` | 0.5 | yes | — | `orbiads pricing-rules deactivate` |
+| `batch_enable_target_cpm` | 0.5 | yes | — | `orbiads pricing-rules enable-target-cpm` |
+| `create` | 0.5 | yes | — | `orbiads pricing-rules create` |
+| `patch` | 0.5 | yes | — | `orbiads pricing-rules patch` |
+| `get` | 0 | — | — | `orbiads pricing-rules get` |
+| `list` | 0 | — | — | `orbiads pricing-rules list` |
 
 ### `orbiads:products` (Epic 68.8)
 

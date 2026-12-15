@@ -117,6 +117,49 @@ WHEN TO USE: Use ad_review_center to find, allow, or block marketplace creatives
         ],
     ),
 
+    # -- pricing_rules ---------------------------------------------------------
+    _t(
+        "pricing_rules",
+        """Pricing rules (floors, target CPM) of the Google Ad Manager network (REST v1 GA).
+
+MODE: mixed (read + write)
+AUTH: OAuth 2.0 required
+CREDITS: list/get = 0 credits. Writes cost 0.5 credit and need dry_run then confirmation_token.
+OUTPUT: PricingRule resources as returned by Google (name, displayName, status, targeting, pricingSubrules).
+WHEN TO USE: Use pricing_rules to inspect or change CPM floors/targets per inventory, size, demand or advertiser selector.""",
+        [
+            ("list", "List pricing rules (filter on displayName, name, status)."),
+            ("get", "Get one pricing rule by id or resource name."),
+            ("create", "Create a pricing rule with subrules (cpmThresholdType FLOOR, OPTIMIZED or TARGET)."),
+            ("patch", "Update a pricing rule; an updateMask is always sent."),
+            ("batch_activate", "Activate several pricing rules."),
+            ("batch_deactivate", "Deactivate several pricing rules."),
+            ("batch_enable_target_cpm", "Enable target CPM on several pricing rules."),
+        ],
+    ),
+
+    # -- ad_products -----------------------------------------------------------
+    _t(
+        "ad_products",
+        """Ad products (sellable packages) of the Google Ad Manager network (REST v1 GA).
+
+MODE: mixed (read + write)
+AUTH: OAuth 2.0 required
+CREDITS: list/get = 0 credits. Writes cost 0.5 credit and need dry_run then confirmation_token.
+OUTPUT: AdProduct resources as returned by Google (name, displayName, status, inventoryType, targeting, expectedCreatives).
+WHEN TO USE: Use ad_products to define or maintain the catalogue of products that line items and deals are created from.""",
+        [
+            ("list", "List ad products (filter on displayName, status, inventoryType, dateTimeRange...)."),
+            ("get", "Get one ad product by id or resource name."),
+            ("create", "Create an ad product (inventoryType, expectedCreatives, targeting required)."),
+            ("patch", "Update an ad product; an updateMask is always sent."),
+            ("batch_create", "Create up to 100 ad products in one call."),
+            ("batch_update", "Update up to 100 ad products in one call."),
+            ("batch_archive", "Archive up to 100 ad products."),
+            ("batch_unarchive", "Unarchive up to 100 ad products."),
+        ],
+    ),
+
     # -- dai_skill -----------------------------------------------------------------
     _t(
         "dai_skill",

@@ -12,15 +12,16 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 
 ## Summary
 
-- **36 parent tools** (catalogue refactor cible Epic 68 / 76)
+- **38 parent tools** (catalogue refactor cible Epic 68 / 76)
 - **14 standalone tools** (non-parent / non-deprecated: auth, jobs, etc.)
-- **50 tools total** exposed via MCP (36 parents + 14 standalone), covering **506 GAM operations**
+- **52 tools total** exposed via MCP (38 parents + 14 standalone), covering **521 GAM operations**
 - _241 legacy child wrappers_ remain as **soft-deprecated** aliases (scheduled for sunset, Epic 68.4) — hidden at runtime, not counted in the totals above; see legacy mapping
 
 ## Parent tools — overview
 
 | Parent | Epic | # Actions | Mode | read / write / destructive | Source |
 |---|---|---|---|---|---|
+| `ad_products` | — | 8 | ✍️ mixed/write | 2 / 6 / 0 | `ad_products.py:52` |
 | `ad_review_center` | — | 3 | ✍️ mixed/write | 1 / 2 / 0 | `ad_review.py:124` |
 | `audiences` | 68.2 | 8 | ✍️ mixed/write | 3 / 5 / 0 | `audiences.py:342` |
 | `audit` | 117 | 3 | 📖 read | 3 / 0 / 0 | `audit.py:141` |
@@ -50,6 +51,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `pql` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `pql.py:369` |
 | `prebid_skill` | 70 | 6 | ✍️ mixed/write | 2 / 3 / 1 | `prebid_skill.py:452` |
 | `preview` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `preview.py:754` |
+| `pricing_rules` | — | 7 | ✍️ mixed/write | 2 / 5 / 0 | `pricing_rules.py:52` |
 | `products` | 68.8 | 7 | ✍️ mixed/write | 4 / 2 / 1 | `products.py:535` |
 | `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2803` |
 | `settings` | 68.1 | 26 | ✍️ mixed/write | 11 / 14 / 1 | `settings.py:668` |
@@ -59,6 +61,23 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `yield_skill` | 98 | 5 | ✍️ mixed/write | 3 / 2 / 0 | `yield_skill.py:119` |
 
 ## Parent tools — details
+
+### `ad_products`
+
+_Ad products (sellable packages for deals / line items) of the active GAM network — REST v1 GA._
+
+**Server-side implementation:** `ad_products.py` · **Actions:** 8 · **Mode:** mixed (read + write)
+
+| Action | Cost (credits) | Access | Confirmation token? |
+|---|---|---|---|
+| `list` | 0 | 📖 read | — |
+| `get` | 0 | 📖 read | — |
+| `create` | 0.5 | ✍️ write | — |
+| `patch` | 0.5 | ✍️ write | — |
+| `batch_create` | 0.5 | ✍️ write | — |
+| `batch_update` | 0.5 | ✍️ write | — |
+| `batch_archive` | 0.5 | ✍️ write | — |
+| `batch_unarchive` | 0.5 | ✍️ write | — |
 
 ### `ad_review_center`
 
@@ -737,6 +756,22 @@ _Parent preview tool for the Epic 68.2 catalogue refactor batch._
 | `get_preview_urls` | 0.25 per preview (manual free; +1 Google blank in soap) | 📖 read | — |
 | `get_campaign_preview_urls` | 0.25 per preview (manual free; +1 Google blank in soap) | 📖 read | — |
 | `check_creative_coverage` | 0 | 📖 read | — |
+
+### `pricing_rules`
+
+_Pricing rules (floors / target CPM) of the active GAM network — REST v1 GA._
+
+**Server-side implementation:** `pricing_rules.py` · **Actions:** 7 · **Mode:** mixed (read + write)
+
+| Action | Cost (credits) | Access | Confirmation token? |
+|---|---|---|---|
+| `list` | 0 | 📖 read | — |
+| `get` | 0 | 📖 read | — |
+| `create` | 0.5 | ✍️ write | — |
+| `patch` | 0.5 | ✍️ write | — |
+| `batch_activate` | 0.5 | ✍️ write | — |
+| `batch_deactivate` | 0.5 | ✍️ write | — |
+| `batch_enable_target_cpm` | 0.5 | ✍️ write | — |
 
 ### `products` — Epic 68.8
 
