@@ -14,7 +14,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 
 - **36 parent tools** (catalogue refactor cible Epic 68 / 76)
 - **14 standalone tools** (non-parent / non-deprecated: auth, jobs, etc.)
-- **50 tools total** exposed via MCP (36 parents + 14 standalone), covering **511 GAM operations**
+- **50 tools total** exposed via MCP (36 parents + 14 standalone), covering **506 GAM operations**
 - _241 legacy child wrappers_ remain as **soft-deprecated** aliases (scheduled for sunset, Epic 68.4) — hidden at runtime, not counted in the totals above; see legacy mapping
 
 ## Parent tools — overview
@@ -42,7 +42,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `inventory` | 68.6 | 15 | ✍️ mixed/write | 11 / 3 / 1 | `inventory.py:716` |
 | `jobs` | 68.2 | 3 | ✍️ mixed/write | 2 / 1 / 0 | `jobs.py:151` |
 | `line_items` | 68 | 19 | ✍️ mixed/write | 6 / 12 / 1 | `line_items.py:419` |
-| `live_stream` | 98 | 13 | ✍️ mixed/write | 4 / 6 / 3 | `live_stream.py:98` |
+| `live_stream` | 98 | 8 | ✍️ mixed/write | 2 / 4 / 2 | `live_stream.py:87` |
 | `mcm` | 88.1 | 8 | ✍️ mixed/write | 3 / 4 / 1 | `mcm.py:306` |
 | `network` | 68.5 | 6 | ✍️ mixed/write | 3 / 3 / 0 | `network.py:268` |
 | `orders` | 68 | 11 | ✍️ mixed/write | 6 / 4 / 1 | `orders.py:231` |
@@ -51,7 +51,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `prebid_skill` | 70 | 6 | ✍️ mixed/write | 2 / 3 / 1 | `prebid_skill.py:452` |
 | `preview` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `preview.py:754` |
 | `products` | 68.8 | 7 | ✍️ mixed/write | 4 / 2 / 1 | `products.py:535` |
-| `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2802` |
+| `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2803` |
 | `settings` | 68.1 | 26 | ✍️ mixed/write | 11 / 14 / 1 | `settings.py:668` |
 | `targeting` | 68.6 | 28 | ✍️ mixed/write | 14 / 11 / 3 | `targeting.py:937` |
 | `tenant_catalog` | 78.1 | 4 | ✍️ mixed/write | 2 / 2 / 0 | `tenant_catalog.py:131` |
@@ -607,17 +607,12 @@ _Parent line_items tool for non-lifecycle Line Item operations._
 
 ### `live_stream` — Epic 98
 
-_Live stream ad breaks + event/slate management._
+_Live stream event/slate management._
 
-**Server-side implementation:** `live_stream.py` · **Actions:** 13 · **Mode:** mixed (read + write)
+**Server-side implementation:** `live_stream.py` · **Actions:** 8 · **Mode:** mixed (read + write)
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
-| `list` | 0 | 📖 read | — |
-| `get` | 0 | 📖 read | — |
-| `create` | 0.5 | ✍️ write | ✅ required |
-| `patch` | 0.5 | ✍️ write | ✅ required |
-| `delete` | 0.5 | ⚠️ destructive | ✅ required |
 | `list_live_stream_events` | 0 | 📖 read | — |
 | `create_live_stream_event` | 0.5 | ✍️ write | ✅ required |
 | `update_live_stream_event` | 0 | ✍️ write | ✅ required |
@@ -944,7 +939,7 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 | `list_rate_cards` | `pricing.py:30` | 0 | 📖 read |
 | `order_lifecycle` | `orders.py:1028` | 0 | ⚠️ destructive |
 | `poll_auth_status` | `auth.py:492` | 0 | 📖 read |
-| `reporting_skill` | `reporting.py:4052` | 0 | ✍️ write |
+| `reporting_skill` | `reporting.py:4053` | 0 | ✍️ write |
 | `select_gam_network` | `auth.py:613` | 0 | ✍️ write |
 | `server_info` | `server_info.py:16` | 0 | 📖 read |
 

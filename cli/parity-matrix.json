@@ -336,11 +336,6 @@
     "line-items update-all",
     "line-items update-targeting",
     "line-items verify",
-    "live-stream create",
-    "live-stream delete",
-    "live-stream get",
-    "live-stream list",
-    "live-stream patch",
     "mcm child-publishers get",
     "mcm child-publishers invite",
     "mcm child-publishers list",
@@ -2669,12 +2664,12 @@
       "tool": "live_stream",
       "module": "live_stream",
       "area": "live_stream",
-      "rest": "GET|POST|PATCH|DELETE /api/gam/live-stream/ad-breaks",
-      "cli": "live-stream list|get|create|patch|delete",
+      "rest": "NO-REST",
+      "cli": null,
       "sub_actions": null,
-      "exempt": "Story 88.4 live stream ad breaks parent tool — action-dispatched REST-only surface.",
+      "exempt": "Story 98-A6 live stream event/slate parent tool (SOAP-backed, MCP-only). The REST ad-break actions were retired with GAM REST v1 GA (2026-12-08).",
       "status": "EXEMPT",
-      "cli_present": false
+      "cli_present": null
     },
     {
       "tool": "mcm",

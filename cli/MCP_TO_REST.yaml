@@ -92,7 +92,7 @@ tools:
       withdraw_child_publisher: {rest: "POST /api/gam/mcm/child-publishers/withdraw", cli: "mcm child-publishers withdraw"}
       renegotiate_child_publisher: {rest: "POST /api/gam/mcm/child-publishers/renegotiate", cli: "mcm child-publishers renegotiate"}
       resend_child_publisher_invitation: {rest: "POST /api/gam/mcm/child-publishers/resend-invitation", cli: "mcm child-publishers resend-invitation"}
-  live_stream:      {area: live_stream, rest: "GET|POST|PATCH|DELETE /api/gam/live-stream/ad-breaks", cli: "live-stream list|get|create|patch|delete", exempt: "Story 88.4 live stream ad breaks parent tool — action-dispatched REST-only surface."}  # 88.4
+  live_stream:      {area: live_stream, rest: "NO-REST", cli: null, exempt: "Story 98-A6 live stream event/slate parent tool (SOAP-backed, MCP-only). The REST ad-break actions were retired with GAM REST v1 GA (2026-12-08)."}  # 98-A6
 
   # Ad Review Center (REST-only GAM feature surfaced through REST + CLI)
   ad_review_center:

@@ -11,7 +11,7 @@ user-invocable: false
 
 # OrbiAds GAM — Campaign Operations & Creative QA: Action Catalogue
 
-Full per-tool action reference for the [`orbiads-campaigns`](../SKILL.md) skill. 154 actions across 12 parent tool(s); CLI coverage 102/154 actions.
+Full per-tool action reference for the [`orbiads-campaigns`](../SKILL.md) skill. 149 actions across 12 parent tool(s); CLI coverage 102/149 actions.
 
 **CLI column:** `orbiads <command>` = available on the CLI surface (joined from `cli/parity-matrix.json`); `MCP-only` = no CLI command — call the MCP action (or web app) instead. The two surfaces share the same billing guard and preview → confirm → execute contract.
 
@@ -269,25 +269,20 @@ _Parent line_items tool for non-lifecycle Line Item operations._
 
 ### `orbiads:live_stream` (Epic 98)
 
-_Live stream ad breaks + event/slate management._
+_Live stream event/slate management._
 
-- **Mode:** mixed · **Actions:** 13 (9 writes, 4 reads)
-- **Surfaces:** MCP ✅ · CLI 0/13 actions
+- **Mode:** mixed · **Actions:** 8 (6 writes, 2 reads)
+- **Surfaces:** MCP ✅ · CLI 0/8 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
-| `create` | 0.5 | yes | required | MCP-only |
 | `create_live_stream_event` | 0.5 | yes | required | MCP-only |
 | `create_live_stream_slate` | 0.5 | yes | required | MCP-only |
-| `delete` | 0.5 | yes | required | MCP-only |
 | `delete_live_stream_event` | 0 | yes | required | MCP-only |
 | `delete_live_stream_slate` | 0 | yes | required | MCP-only |
-| `patch` | 0.5 | yes | required | MCP-only |
 | `update_live_stream_event` | 0 | yes | required | MCP-only |
 | `update_live_stream_slate` | 0 | yes | required | MCP-only |
-| `get` | 0 | — | — | MCP-only |
-| `list` | 0 | — | — | MCP-only |
 | `list_live_stream_events` | 0 | — | — | MCP-only |
 | `list_live_stream_slates` | 0 | — | — | MCP-only |
 

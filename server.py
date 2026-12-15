@@ -148,19 +148,22 @@ WHEN TO USE: Use for managing Dynamic Ad Insertion auth keys and encoding profil
     # -- live_stream -----------------------------------------------------------
     _t(
         "live_stream",
-        """Manage live stream ad breaks for GAM video workflows.
+        """Manage live stream events and slates for GAM video (DAI) workflows.
 
 MODE: mixed (read + write)
 AUTH: OAuth 2.0 required
-CREDITS: list/get = 0 credits. create/patch/delete are write operations.
-OUTPUT: Returns live stream ad break objects scoped by event, asset key, or custom asset key.
-WHEN TO USE: Use live_stream to inspect, create, update, or delete ad breaks for live video events.""",
+CREDITS: list actions = 0 credits. create/update/delete are write operations.
+OUTPUT: Returns live stream event and slate objects.
+WHEN TO USE: Use live_stream to list, create, update, or delete live stream events and slates.""",
         [
-            ("list", "List ad breaks for an event_id, asset_key, or custom_asset_key."),
-            ("get", "Get a specific ad break by identifier."),
-            ("create", "Create a new live stream ad break."),
-            ("patch", "Update an existing live stream ad break by asset key."),
-            ("delete", "Delete an existing live stream ad break by asset key."),
+            ("list_live_stream_events", "List live stream events."),
+            ("create_live_stream_event", "Create a live stream event."),
+            ("update_live_stream_event", "Update a live stream event."),
+            ("delete_live_stream_event", "Delete a live stream event."),
+            ("list_live_stream_slates", "List live stream slates."),
+            ("create_live_stream_slate", "Create a live stream slate."),
+            ("update_live_stream_slate", "Update a live stream slate."),
+            ("delete_live_stream_slate", "Archive a live stream slate."),
         ],
     ),
 

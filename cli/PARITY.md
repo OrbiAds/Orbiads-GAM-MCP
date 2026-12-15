@@ -329,7 +329,7 @@
 
 | Tool | Status | REST | CLI | Sub-actions |
 |------|--------|------|-----|-------------|
-| `live_stream` | EXEMPT | GET|POST|PATCH|DELETE /api/gam/live-stream/ad-breaks | `live-stream list|get|create|patch|delete` | — |
+| `live_stream` | EXEMPT | NO-REST | — | — |
 
 ### mcm
 

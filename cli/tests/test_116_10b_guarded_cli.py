@@ -1,5 +1,5 @@
-"""Story 116-10b - CLI two-step flow for discard-drafts, reserve --allow-overbook and ad-break
-delete, plus the clear error against a backend older than the CLI (116-10a audit follow-up).
+"""Story 116-10b - CLI two-step flow for discard-drafts and reserve --allow-overbook, plus
+the clear error against a backend older than the CLI (116-10a audit follow-up).
 
 HTTP is mocked at the client boundary. Contract: dryRun -> {preview, confirmationToken} -> same
 payload + confirmationToken; ``--yes`` skips only the human prompt.
@@ -112,24 +112,6 @@ def test_reserve_without_overbook_falls_back_to_two_step_when_the_server_require
         {"pliIds": ["7"], "dryRun": True},
         {"pliIds": ["7"], "confirmationToken": "t"},
     ]
-
-
-def test_ad_break_delete_uses_the_post_delete_route_two_step():
-    client = _client({"deleted": True})
-
-    result = _run(
-        "live_stream", ["live-stream", "delete", "9", "--asset-key", "ak", "--yes"], client
-    )
-
-    assert result.exit_code == 0, result.output
-    assert {c.args[0] for c in client.post.call_args_list} == {
-        "/api/gam/live-stream/ad-breaks/9/delete"
-    }
-    assert _bodies(client) == [
-        {"assetKey": "ak", "area": "asset_key", "dryRun": True},
-        {"assetKey": "ak", "area": "asset_key", "confirmationToken": "tok-1"},
-    ]
-    client.delete.assert_not_called()
 
 
 # --------------------------------------------------------------------------- #
