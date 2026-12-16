@@ -30,10 +30,10 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `blueprint` | 78.13 | 20 | ✍️ mixed/write | 10 / 10 / 0 | `blueprint.py:389` |
 | `campaign` | 110.1 | 16 | ✍️ mixed/write | 3 / 10 / 3 | `campaign_ops.py:695` |
 | `companies` | 118 | 23 | ✍️ mixed/write | 13 / 9 / 1 | `advertisers.py:730` |
-| `creative_assets` | 68.7d | 22 | ✍️ mixed/write | 1 / 21 / 0 | `creatives.py:1257` |
+| `creative_assets` | 68.7d | 22 | ✍️ mixed/write | 1 / 21 / 0 | `creatives.py:1293` |
 | `creative_qa` | 68.6 | 7 | 📖 read | 7 / 0 / 0 | `creative_qa.py:213` |
 | `creative_wrapper_skill` | 76.1 | 13 | ✍️ mixed/write | 5 / 7 / 1 | `creative_wrappers.py:346` |
-| `creatives` | 68.7d | 34 | ✍️ mixed/write | 19 / 11 / 4 | `creatives.py:1223` |
+| `creatives` | 68.7d | 34 | ✍️ mixed/write | 19 / 11 / 4 | `creatives.py:1259` |
 | `dai_skill` | 98 | 14 | ✍️ mixed/write | 4 / 8 / 2 | `dai_skill.py:190` |
 | `deals` | 64 | 41 | ✍️ mixed/write | 14 / 23 / 4 | `deals.py:1202` |
 | `formats` | 78.2 | 9 | ✍️ mixed/write | 4 / 4 / 1 | `formats.py:150` |
