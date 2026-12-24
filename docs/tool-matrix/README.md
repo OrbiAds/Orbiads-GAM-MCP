@@ -55,7 +55,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `products` | 68.8 | 7 | ✍️ mixed/write | 4 / 2 / 1 | `products.py:535` |
 | `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2821` |
 | `settings` | 68.1 | 26 | ✍️ mixed/write | 11 / 14 / 1 | `settings.py:668` |
-| `targeting` | 68.6 | 28 | ✍️ mixed/write | 14 / 11 / 3 | `targeting.py:1110` |
+| `targeting` | 68.6 | 28 | ✍️ mixed/write | 14 / 11 / 3 | `targeting.py:1117` |
 | `tenant_catalog` | 78.1 | 4 | ✍️ mixed/write | 2 / 2 / 0 | `tenant_catalog.py:131` |
 | `video_ops` | 98 | 10 | ✍️ mixed/write | 3 / 6 / 1 | `video_ops.py:145` |
 | `yield_skill` | 98 | 5 | ✍️ mixed/write | 3 / 2 / 0 | `yield_skill.py:119` |
