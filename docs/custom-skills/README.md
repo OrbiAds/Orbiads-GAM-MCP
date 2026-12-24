@@ -186,12 +186,16 @@ saga with one confirmation token and one rollback unit.
     "cpmMicroAmount": 2500000,           // 2.50 € CPM (required for STANDARD / PRICE_PRIORITY)
     "totalGoal": 500000,
     "startDateTime": "2026-07-01T00:00:00",
-    "endDateTime":   "2026-07-31T23:59:59"
+    "endDateTime":   "2026-07-31T23:59:59",
+    "creativeSizes": [{ "width": 300, "height": 250 }]
   },
   "groups": [{
     "adUnitIds": ["21700000001", "21700000002"],
     "geoTargeting": { "targetedLocations": [{ "id": 2250 }] },   // FR
-    "creatives": [{ "creativeType": "NATIVE_STYLE", "htmlSnippet": "<div>…</div>" }]
+    "creatives": [{                      // a group with only NATIVE_STYLE creatives is refused at deploy
+      "creativeType": "THIRD_PARTY", "tagSnippet": "<div>…</div>",
+      "sizeWidth": 300, "sizeHeight": 250
+    }]
   }]
 }
 ```
