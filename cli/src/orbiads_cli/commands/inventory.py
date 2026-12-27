@@ -8,6 +8,7 @@ import typer
 
 from orbiads_cli.client import CliApiError, get_client
 from orbiads_cli.errors import handle_error
+from orbiads_cli.guarded import run_guarded_post
 from orbiads_cli.output import OutputContext, confirm, info, render, render_detail
 
 app = typer.Typer(help="Explore GAM inventory", no_args_is_help=True)
@@ -409,10 +410,23 @@ def update_ad_unit(
 def archive_ad_unit(
     ctx: typer.Context,
     ad_unit_id: str = typer.Argument(..., help="Ad unit ID"),
+    yes: bool = typer.Option(False, "--yes", "-y"),
 ):
-    """Archive (soft-delete) an ad unit."""
+    """Archive an ad unit (preview, then confirmation; not reversible from the CLI)."""
+    effective_ctx = OutputContext(format=ctx.obj.format, yes=ctx.obj.yes or yes)
     try:
-        get_client().delete(f"/api/gam/ad-units/{ad_unit_id}")
+        client = get_client()
+        run_guarded_post(
+            lambda body: client.delete(
+                f"/api/gam/ad-units/{ad_unit_id}",
+                params={k: "true" if v is True else v for k, v in body.items()},
+            ),
+            {},
+            ctx=effective_ctx,
+            prompt=f"Archive ad unit {ad_unit_id}?",
+            confirm_fn=confirm,
+            two_step=True,
+        )
         info(f"Ad unit {ad_unit_id} archived.")
     except CliApiError as e:
         handle_error(e)
@@ -1338,11 +1352,21 @@ def archive_inactive(
     file: str = typer.Option(
         ..., "--file", "-f", help="JSON file with {adUnitIds: [...]}"
     ),
+    yes: bool = typer.Option(False, "--yes", "-y"),
 ):
-    """Archive a batch of inactive ad units (Story 62.5a)."""
+    """Archive a batch of inactive ad units (preview, then confirmation; Story 62.5a)."""
     payload = _load_json_payload(file)
+    effective_ctx = OutputContext(format=ctx.obj.format, yes=ctx.obj.yes or yes)
     try:
-        data = get_client().post("/api/gam/ad-units/archive-inactive", json=payload)
+        client = get_client()
+        data = run_guarded_post(
+            lambda body: client.post("/api/gam/ad-units/archive-inactive", json=body),
+            payload,
+            ctx=effective_ctx,
+            prompt=f"Archive {len(payload.get('adUnitIds') or [])} ad unit(s)?",
+            confirm_fn=confirm,
+            two_step=True,
+        )
         render_detail(data, ctx.obj)
     except CliApiError as e:
         handle_error(e)

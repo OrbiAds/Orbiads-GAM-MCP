@@ -126,12 +126,17 @@ def test_inventory_list_inactive_custom_days(authenticated_config):
 
 
 def test_inventory_archive_inactive(authenticated_config, tmp_path):
-    client = _mock_client(post={"archivedCount": 3, "failedCount": 0})
+    client = _mock_client()
+    client.post.side_effect = [
+        {"confirmationToken": "tok"},
+        {"archivedCount": 3, "failedCount": 0},
+    ]
     f = _write_json(tmp_path, {"adUnitIds": ["a1", "a2", "a3"]})
     with patch("orbiads_cli.commands.inventory.get_client", return_value=client):
-        result = runner.invoke(app, ["inventory", "archive-inactive", "--file", f])
+        result = runner.invoke(app, ["inventory", "archive-inactive", "--file", f, "--yes"])
     assert result.exit_code == 0
-    client.post.assert_called_once_with(
-        "/api/gam/ad-units/archive-inactive",
-        json={"adUnitIds": ["a1", "a2", "a3"]},
-    )
+    preview, execute = client.post.call_args_list
+    assert preview.args == execute.args == ("/api/gam/ad-units/archive-inactive",)
+    assert preview.kwargs["json"] == {"adUnitIds": ["a1", "a2", "a3"], "dryRun": True}
+    assert execute.kwargs["json"]["adUnitIds"] == ["a1", "a2", "a3"]
+    assert execute.kwargs["json"]["confirmationToken"] == "tok"

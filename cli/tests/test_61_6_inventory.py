@@ -33,7 +33,6 @@ GET_DELETE = [
     (["inventory", "ads-json"], "get", "/api/gam/inventory/manifest/ads.json"),
     (["inventory", "countries"], "get", "/api/gam/geo-targets"),
     (["inventory", "device-categories"], "get", "/api/gam/device-categories"),
-    (["inventory", "archive-ad-unit", "au1"], "delete", "/api/gam/ad-units/au1"),
     (["inventory", "delete-key", "k1"], "delete", "/api/gam/custom-targeting-keys/k1"),
     (["inventory", "placement-archive", "p1"], "delete", "/api/gam/placements/p1"),
 ]
@@ -46,6 +45,18 @@ def test_inventory_get_delete_verbs(authenticated_config, argv, method, path):
         result = runner.invoke(app, argv)
     assert result.exit_code == 0, result.output
     getattr(client, method).assert_called_once_with(path)
+
+
+def test_archive_ad_unit_previews_then_confirms(authenticated_config):
+    client = _mock_client()
+    client.delete.side_effect = [{"confirmationToken": "tok"}, {"id": "au1"}]
+    with patch("orbiads_cli.commands.inventory.get_client", return_value=client):
+        result = runner.invoke(app, ["inventory", "archive-ad-unit", "au1", "--yes"])
+    assert result.exit_code == 0, result.output
+    calls = client.delete.call_args_list
+    assert [c.args[0] for c in calls] == ["/api/gam/ad-units/au1"] * 2
+    assert calls[0].kwargs["params"] == {"dryRun": "true"}
+    assert calls[1].kwargs["params"]["confirmationToken"] == "tok"
 
 
 # POST verbs with --file body

@@ -97,10 +97,16 @@ def archive(
     """Archive all line items for a job."""
     out: OutputContext = ctx.obj
     effective_ctx = OutputContext(format=out.format, yes=out.yes or yes)
-    if not confirm(f"Archive line items of job {job_id}?", effective_ctx):
-        raise typer.Exit(code=0)
     try:
-        get_client().post(f"/api/gam/jobs/{job_id}/line-items/archive")
+        client = get_client()
+        run_guarded_post(
+            lambda body: client.post(f"/api/gam/jobs/{job_id}/line-items/archive", json=body),
+            {},
+            ctx=effective_ctx,
+            prompt=f"Archive line items of job {job_id}?",
+            confirm_fn=confirm,
+            two_step=True,
+        )
         success(f"Line items of job {job_id} archived.")
     except CliApiError as e:
         handle_error(e)

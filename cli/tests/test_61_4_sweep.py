@@ -88,11 +88,15 @@ class TestLineItems_61_4:
         client.post.assert_called_once_with("/api/gam/jobs/j1/line-items/pause")
 
     def test_archive(self, authenticated_config):
-        client = _mock_client(post_return={"archived": 5})
+        client = _mock_client()
+        client.post.side_effect = [{"confirmationToken": "tok"}, {"archived": 5}]
         with patch("orbiads_cli.commands.line_items.get_client", return_value=client):
             result = runner.invoke(app, ["line-items", "archive", "j1", "--yes"])
         assert result.exit_code == 0
-        client.post.assert_called_once_with("/api/gam/jobs/j1/line-items/archive")
+        path = "/api/gam/jobs/j1/line-items/archive"
+        assert [c.args[0] for c in client.post.call_args_list] == [path, path]
+        assert client.post.call_args_list[0].kwargs["json"] == {"dryRun": True}
+        assert client.post.call_args_list[1].kwargs["json"]["confirmationToken"] == "tok"
 
     def test_update(self, authenticated_config, tmp_path):
         client = _mock_client(post_return={"id": "li1", "updated": True})
