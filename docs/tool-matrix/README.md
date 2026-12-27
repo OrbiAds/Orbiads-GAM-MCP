@@ -965,7 +965,7 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 |---|---|---|---|
 | `check_credentials` | `auth.py:714` | 0 | 📖 read |
 | `disconnect_gam` | `auth.py:777` | 0 | ⚠️ destructive |
-| `gam_audit` | `gam_audit.py:119` | 0-0.5 by check | 📖 read |
+| `gam_audit` | `gam_audit.py:127` | 0-0.5 by check | 📖 read |
 | `get_my_tenant_id` | `auth.py:324` | 0 | 📖 read |
 | `get_premium_rate` | `pricing.py:71` | 0 | 📖 read |
 | `initiate_gam_auth` | `auth.py:423` | 0 | ✍️ write |
