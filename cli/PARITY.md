@@ -298,7 +298,7 @@
 | `get_ad_unit_tree` | FULL | GET /api/gam/ad-units | `inventory ad-units` | — |
 | `get_ad_units_by_ids` | FULL | POST /api/gam/ad-units/by-ids | `inventory ad-units-by-ids` | — |
 | `list_ad_unit_sizes` | FULL | GET /api/gam/ad-units/sizes | `inventory sizes` | — |
-| `push_inventory_blueprint` | FULL | POST /api/gam/blueprint/push | `inventory blueprint-push` | — |
+| `push_inventory_blueprint` | FULL | POST /api/gam/inventory/blueprint/push | `inventory blueprint-push` | — |
 
 ### jobs
 

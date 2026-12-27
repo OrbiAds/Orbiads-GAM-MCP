@@ -283,7 +283,7 @@ tools:
   create_ad_units_batch:       {area: inventory, rest: "POST /api/gam/ad-units", cli: "inventory create-ad-units"}  # 61.6 / 73.4 ; 117-19: save-adunits only stores the selection (no GAM write)
   generate_ads_json:           {area: inventory, rest: "GET /api/gam/inventory/manifest/ads.json", cli: "inventory ads-json"}  # 61.6
   generate_inventory_blueprint: {area: inventory, rest: "POST /api/gam/blueprint/generate", cli: "inventory blueprint-generate"}  # 61.6
-  push_inventory_blueprint:    {area: inventory, rest: "POST /api/gam/blueprint/push", cli: "inventory blueprint-push"}  # 61.6
+  push_inventory_blueprint:    {area: inventory, rest: "POST /api/gam/inventory/blueprint/push", cli: "inventory blueprint-push"}  # 61.6
   get_ad_units_by_ids:         {area: inventory, rest: "POST /api/gam/ad-units/by-ids", cli: "inventory ad-units-by-ids"}  # 62.5
   find_inactive_ad_units:      {area: inventory, rest: "GET /api/gam/ad-units/inactive", cli: "inventory list-inactive"}  # 62.5a
   archive_inactive_ad_units:   {area: inventory, rest: "POST /api/gam/ad-units/archive-inactive", cli: "inventory archive-inactive"}  # 62.5a

@@ -49,11 +49,11 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `orders` | 68 | 11 | ✍️ mixed/write | 6 / 4 / 1 | `orders.py:232` |
 | `placements` | 68.6 | 6 | ✍️ mixed/write | 1 / 4 / 1 | `placements.py:288` |
 | `pql` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `pql.py:369` |
-| `prebid_skill` | 70 | 6 | ✍️ mixed/write | 2 / 3 / 1 | `prebid_skill.py:453` |
+| `prebid_skill` | 70 | 6 | ✍️ mixed/write | 2 / 3 / 1 | `prebid_skill.py:455` |
 | `preview` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `preview.py:754` |
 | `pricing_rules` | — | 7 | ✍️ mixed/write | 2 / 5 / 0 | `pricing_rules.py:52` |
 | `products` | 68.8 | 7 | ✍️ mixed/write | 4 / 2 / 1 | `products.py:535` |
-| `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2780` |
+| `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2788` |
 | `settings` | 68.1 | 26 | ✍️ mixed/write | 11 / 14 / 1 | `settings.py:668` |
 | `targeting` | 68.6 | 28 | ✍️ mixed/write | 14 / 11 / 3 | `targeting.py:1124` |
 | `tenant_catalog` | 78.1 | 4 | ✍️ mixed/write | 2 / 2 / 0 | `tenant_catalog.py:131` |
@@ -974,7 +974,7 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 | `list_rate_cards` | `pricing.py:30` | 0 | 📖 read |
 | `order_lifecycle` | `orders.py:1051` | 0 | ⚠️ destructive |
 | `poll_auth_status` | `auth.py:507` | 0 | 📖 read |
-| `reporting_skill` | `reporting.py:4030` | 0 | ✍️ write |
+| `reporting_skill` | `reporting.py:4038` | 0 | ✍️ write |
 | `select_gam_network` | `auth.py:628` | 0 | ✍️ write |
 | `server_info` | `server_info.py:16` | 0 | 📖 read |
 

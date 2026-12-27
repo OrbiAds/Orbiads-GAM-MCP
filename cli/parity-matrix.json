@@ -2457,7 +2457,7 @@
       "tool": "push_inventory_blueprint",
       "module": "inventory",
       "area": "inventory",
-      "rest": "POST /api/gam/blueprint/push",
+      "rest": "POST /api/gam/inventory/blueprint/push",
       "cli": "inventory blueprint-push",
       "sub_actions": null,
       "exempt": null,
