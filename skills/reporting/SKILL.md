@@ -63,7 +63,7 @@ orbiads network info --json    # confirm the active tenant / network
 
 ### Date ranges
 
-- Relative window: pass `dateRangeType` (aliases accepted: `date_range_type`, `dateRange`, `date_range`) with one of: `LAST_MONTH` (default), `LAST_WEEK`, `LAST_7_DAYS`, `LAST_30_DAYS`, `YESTERDAY`, `TODAY`, `CURRENT_MONTH`, `CURRENT_QUARTER`, `LAST_3_MONTHS`, `LAST_YEAR`.
+- Relative window: pass `dateRangeType` (aliases accepted: `date_range_type`, `dateRange`, `date_range`) with one of: `LAST_MONTH` (default), `LAST_WEEK`, `LAST_7_DAYS`, `LAST_30_DAYS`, `YESTERDAY`, `TODAY`, `THIS_MONTH`, `THIS_QUARTER`, `LAST_3_MONTHS`, `LAST_YEAR`.
 - Custom window: `dateRangeType: "FIXED"` + `startDate` + `endDate` (YYYY-MM-DD).
 - Exception: `fetch_inventory_report` has no relative-range param — pass `startDate`/`endDate` only (omit both for LAST_MONTH).
 - `get_report_date_ranges`, `get_report_dimensions`, `get_report_metrics` are free (0 credit) — call them for the exact catalogue before composing a report.
