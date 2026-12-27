@@ -171,7 +171,7 @@ _Parent tenant_catalog MCP tool — scan + read tenant inventory catalog (Story 
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
-| `refresh` | 1 | yes | — | MCP-only |
-| `scan_network` | 1 | yes | — | MCP-only |
+| `refresh` | 0 | yes | — | MCP-only |
+| `scan_network` | 0 | yes | — | MCP-only |
 | `get_active_catalog` | 0 | — | — | MCP-only |
 | `get_scan_status` | 0 | — | — | MCP-only |

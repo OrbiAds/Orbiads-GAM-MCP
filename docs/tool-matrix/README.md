@@ -25,9 +25,9 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `ad_review_center` | — | 3 | ✍️ mixed/write | 1 / 2 / 0 | `ad_review.py:124` |
 | `audiences` | 68.2 | 8 | ✍️ mixed/write | 3 / 5 / 0 | `audiences.py:342` |
 | `audit` | 117 | 3 | 📖 read | 3 / 0 / 0 | `audit.py:141` |
-| `audit_skill` | 65.0a | 8 | 📖 read | 8 / 0 / 0 | `audit_skill.py:272` |
+| `audit_skill` | 65.0a | 8 | 📖 read | 8 / 0 / 0 | `audit_skill.py:266` |
 | `billing` | 68.5 | 2 | 📖 read | 2 / 0 / 0 | `billing.py:77` |
-| `blueprint` | 78.13 | 20 | ✍️ mixed/write | 10 / 10 / 0 | `blueprint.py:389` |
+| `blueprint` | 78.13 | 20 | ✍️ mixed/write | 10 / 10 / 0 | `blueprint.py:419` |
 | `campaign` | 110.1 | 16 | ✍️ mixed/write | 3 / 10 / 3 | `campaign_ops.py:703` |
 | `companies` | 118 | 23 | ✍️ mixed/write | 13 / 9 / 1 | `advertisers.py:730` |
 | `creative_assets` | 68.7d | 22 | ✍️ mixed/write | 1 / 21 / 0 | `creatives.py:1300` |
@@ -36,16 +36,16 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `creatives` | 68.7d | 34 | ✍️ mixed/write | 19 / 11 / 4 | `creatives.py:1266` |
 | `dai_skill` | 98 | 14 | ✍️ mixed/write | 4 / 8 / 2 | `dai_skill.py:190` |
 | `deals` | 64 | 41 | ✍️ mixed/write | 14 / 23 / 4 | `deals.py:1202` |
-| `formats` | 78.2 | 9 | ✍️ mixed/write | 4 / 4 / 1 | `formats.py:150` |
+| `formats` | 78.2 | 9 | ✍️ mixed/write | 4 / 4 / 1 | `formats.py:147` |
 | `gam_admin` | 65 | 61 | ✍️ mixed/write | 18 / 41 / 2 | `gam_admin.py:191` |
 | `gam_features` | 68.5 | 3 | 📖 read | 3 / 0 / 0 | `gam_features.py:121` |
-| `gam_jobs` | 82 | 4 | ✍️ mixed/write | 2 / 2 / 0 | `jobs_async.py:274` |
+| `gam_jobs` | 82 | 4 | ✍️ mixed/write | 2 / 2 / 0 | `jobs_async.py:275` |
 | `inventory` | 68.6 | 15 | ✍️ mixed/write | 11 / 3 / 1 | `inventory.py:827` |
 | `jobs` | 68.2 | 3 | ✍️ mixed/write | 2 / 1 / 0 | `jobs.py:151` |
 | `line_items` | 68 | 19 | ✍️ mixed/write | 6 / 12 / 1 | `line_items.py:420` |
 | `live_stream` | 98 | 8 | ✍️ mixed/write | 2 / 4 / 2 | `live_stream.py:87` |
-| `mcm` | 88.1 | 8 | ✍️ mixed/write | 3 / 4 / 1 | `mcm.py:306` |
-| `network` | 68.5 | 6 | ✍️ mixed/write | 3 / 3 / 0 | `network.py:268` |
+| `mcm` | 88.1 | 8 | ✍️ mixed/write | 3 / 4 / 1 | `mcm.py:301` |
+| `network` | 68.5 | 6 | ✍️ mixed/write | 3 / 3 / 0 | `network.py:269` |
 | `orders` | 68 | 11 | ✍️ mixed/write | 6 / 4 / 1 | `orders.py:232` |
 | `placements` | 68.6 | 6 | ✍️ mixed/write | 1 / 4 / 1 | `placements.py:288` |
 | `pql` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `pql.py:369` |
@@ -53,7 +53,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `preview` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `preview.py:754` |
 | `pricing_rules` | — | 7 | ✍️ mixed/write | 2 / 5 / 0 | `pricing_rules.py:52` |
 | `products` | 68.8 | 7 | ✍️ mixed/write | 4 / 2 / 1 | `products.py:535` |
-| `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2821` |
+| `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2823` |
 | `settings` | 68.1 | 26 | ✍️ mixed/write | 11 / 14 / 1 | `settings.py:668` |
 | `targeting` | 68.6 | 28 | ✍️ mixed/write | 14 / 11 / 3 | `targeting.py:1117` |
 | `tenant_catalog` | 78.1 | 4 | ✍️ mixed/write | 2 / 2 / 0 | `tenant_catalog.py:131` |
@@ -919,10 +919,10 @@ _Parent tenant_catalog MCP tool — scan + read tenant inventory catalog (Story 
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
-| `scan_network` | 1 | ✍️ write | — |
+| `scan_network` | 0 | ✍️ write | — |
 | `get_scan_status` | 0 | 📖 read | — |
 | `get_active_catalog` | 0 | 📖 read | — |
-| `refresh` | 1 | ✍️ write | — |
+| `refresh` | 0 | ✍️ write | — |
 
 ### `video_ops` — Epic 98
 
@@ -963,19 +963,19 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 
 | Tool | Module | Cost | Access |
 |---|---|---|---|
-| `check_credentials` | `auth.py:699` | 0 | 📖 read |
-| `disconnect_gam` | `auth.py:762` | 0 | ⚠️ destructive |
+| `check_credentials` | `auth.py:714` | 0 | 📖 read |
+| `disconnect_gam` | `auth.py:777` | 0 | ⚠️ destructive |
 | `gam_audit` | `gam_audit.py:119` | 0-0.5 by check | 📖 read |
-| `get_my_tenant_id` | `auth.py:309` | 0 | 📖 read |
+| `get_my_tenant_id` | `auth.py:324` | 0 | 📖 read |
 | `get_premium_rate` | `pricing.py:71` | 0 | 📖 read |
-| `initiate_gam_auth` | `auth.py:408` | 0 | ✍️ write |
+| `initiate_gam_auth` | `auth.py:423` | 0 | ✍️ write |
 | `line_item_lifecycle` | `line_items.py:1666` | 0 | ⚠️ destructive |
 | `list_premium_rates` | `pricing.py:50` | 0 | 📖 read |
 | `list_rate_cards` | `pricing.py:30` | 0 | 📖 read |
 | `order_lifecycle` | `orders.py:1051` | 0 | ⚠️ destructive |
-| `poll_auth_status` | `auth.py:492` | 0 | 📖 read |
-| `reporting_skill` | `reporting.py:4071` | 0 | ✍️ write |
-| `select_gam_network` | `auth.py:613` | 0 | ✍️ write |
+| `poll_auth_status` | `auth.py:507` | 0 | 📖 read |
+| `reporting_skill` | `reporting.py:4073` | 0 | ✍️ write |
+| `select_gam_network` | `auth.py:628` | 0 | ✍️ write |
 | `server_info` | `server_info.py:16` | 0 | 📖 read |
 
 ## See also
