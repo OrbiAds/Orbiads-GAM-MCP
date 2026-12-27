@@ -44,7 +44,7 @@ _OrbiAds audit suite — single entry point for audit sub-actions._
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
 | `estimate_cost` | 0 | — | — | MCP-only |
-| `export_authoring` | 0 | — | — | MCP-only |
+| `export_authoring` | 0.5 | — | — | MCP-only |
 | `export_xlsx` | 0 | — | — | MCP-only |
 | `hygiene_check` | 0.5 | — | — | MCP-only |
 | `inventory_extended` | 2 | — | — | MCP-only |
