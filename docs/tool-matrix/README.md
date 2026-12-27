@@ -963,16 +963,16 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 
 | Tool | Module | Cost | Access |
 |---|---|---|---|
-| `check_credentials` | `auth.py:714` | 0 | 📖 read |
-| `disconnect_gam` | `auth.py:777` | 0 | ⚠️ destructive |
+| `check_credentials` | `auth.py:737` | 0 | 📖 read |
+| `disconnect_gam` | `auth.py:800` | 0 | ⚠️ destructive |
 | `gam_audit` | `gam_audit.py:127` | 0-0.5 by check | 📖 read |
 | `get_my_tenant_id` | `auth.py:324` | 0 | 📖 read |
 | `initiate_gam_auth` | `auth.py:423` | 0 | ✍️ write |
 | `line_item_lifecycle` | `line_items.py:1666` | 0 | ⚠️ destructive |
 | `order_lifecycle` | `orders.py:1051` | 0 | ⚠️ destructive |
-| `poll_auth_status` | `auth.py:507` | 0 | 📖 read |
+| `poll_auth_status` | `auth.py:508` | 0 | 📖 read |
 | `reporting_skill` | `reporting.py:4038` | 0 | ✍️ write |
-| `select_gam_network` | `auth.py:628` | 0 | ✍️ write |
+| `select_gam_network` | `auth.py:642` | 0 | ✍️ write |
 | `server_info` | `server_info.py:16` | 0 | 📖 read |
 
 ## See also
