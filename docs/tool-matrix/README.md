@@ -45,7 +45,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `line_items` | 68 | 19 | ✍️ mixed/write | 6 / 12 / 1 | `line_items.py:420` |
 | `live_stream` | 98 | 8 | ✍️ mixed/write | 2 / 4 / 2 | `live_stream.py:87` |
 | `mcm` | 88.1 | 8 | ✍️ mixed/write | 3 / 4 / 1 | `mcm.py:301` |
-| `network` | 68.5 | 6 | ✍️ mixed/write | 3 / 3 / 0 | `network.py:269` |
+| `network` | 68.5 | 6 | ✍️ mixed/write | 3 / 3 / 0 | `network.py:274` |
 | `orders` | 68 | 11 | ✍️ mixed/write | 6 / 4 / 1 | `orders.py:232` |
 | `placements` | 68.6 | 6 | ✍️ mixed/write | 1 / 4 / 1 | `placements.py:288` |
 | `pql` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `pql.py:369` |
