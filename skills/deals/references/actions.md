@@ -192,7 +192,7 @@ _Parent products tool for the Epic 68.8 catalogue refactor batch._
 - **Surfaces:** MCP ✅ · CLI 5/7 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 9 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Legacy wrappers:** 12 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|

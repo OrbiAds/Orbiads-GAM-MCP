@@ -13,9 +13,9 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 ## Summary
 
 - **38 parent tools** (catalogue refactor cible Epic 68 / 76)
-- **14 standalone tools** (non-parent / non-deprecated: auth, jobs, etc.)
-- **52 tools total** exposed via MCP (38 parents + 14 standalone), covering **521 GAM operations**
-- _241 legacy child wrappers_ remain as **soft-deprecated** aliases (scheduled for sunset, Epic 68.4) — hidden at runtime, not counted in the totals above; see legacy mapping
+- **11 standalone tools** (non-parent / non-deprecated: auth, jobs, etc.)
+- **49 tools total** exposed via MCP (38 parents + 11 standalone), covering **518 GAM operations**
+- _244 legacy child wrappers_ remain as **soft-deprecated** aliases (scheduled for sunset, Epic 68.4) — hidden at runtime, not counted in the totals above; see legacy mapping
 
 ## Parent tools — overview
 
@@ -49,7 +49,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `orders` | 68 | 11 | ✍️ mixed/write | 6 / 4 / 1 | `orders.py:232` |
 | `placements` | 68.6 | 6 | ✍️ mixed/write | 1 / 4 / 1 | `placements.py:288` |
 | `pql` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `pql.py:369` |
-| `prebid_skill` | 70 | 6 | ✍️ mixed/write | 2 / 3 / 1 | `prebid_skill.py:455` |
+| `prebid_skill` | 70 | 6 | ✍️ mixed/write | 2 / 3 / 1 | `prebid_skill.py:447` |
 | `preview` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `preview.py:754` |
 | `pricing_rules` | — | 7 | ✍️ mixed/write | 2 / 5 / 0 | `pricing_rules.py:52` |
 | `products` | 68.8 | 7 | ✍️ mixed/write | 4 / 2 / 1 | `products.py:535` |
@@ -779,7 +779,7 @@ _Parent products tool for the Epic 68.8 catalogue refactor batch._
 
 **Server-side implementation:** `products.py` · **Actions:** 7 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 9 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Legacy wrappers:** 12 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -967,11 +967,8 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 | `disconnect_gam` | `auth.py:777` | 0 | ⚠️ destructive |
 | `gam_audit` | `gam_audit.py:127` | 0-0.5 by check | 📖 read |
 | `get_my_tenant_id` | `auth.py:324` | 0 | 📖 read |
-| `get_premium_rate` | `pricing.py:71` | 0 | 📖 read |
 | `initiate_gam_auth` | `auth.py:423` | 0 | ✍️ write |
 | `line_item_lifecycle` | `line_items.py:1666` | 0 | ⚠️ destructive |
-| `list_premium_rates` | `pricing.py:50` | 0 | 📖 read |
-| `list_rate_cards` | `pricing.py:30` | 0 | 📖 read |
 | `order_lifecycle` | `orders.py:1051` | 0 | ⚠️ destructive |
 | `poll_auth_status` | `auth.py:507` | 0 | 📖 read |
 | `reporting_skill` | `reporting.py:4038` | 0 | ✍️ write |
@@ -980,6 +977,6 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 
 ## See also
 
-- [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md) — the 241 legacy wrappers and their parent dispatch targets
+- [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md) — the 244 legacy wrappers and their parent dispatch targets
 - [`cli/parity-matrix.json`](../../cli/parity-matrix.json) — CLI command coverage per MCP tool
 - [`.claude-plugin/plugin.json`](../../.claude-plugin/plugin.json) — Claude Code plugin manifest
