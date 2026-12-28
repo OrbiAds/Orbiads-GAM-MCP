@@ -52,7 +52,7 @@ steps:
       Call companies(area="advertisers", action="find_or_create") to resolve the advertiser.
       Call orders(action="find_or_create") or orders(action="get") to resolve the order.
       Verify order status is DRAFT or APPROVED before line item creation.
-      Create line items via line_items(action="create_batch", dry_run=true) → confirm → execute.
+      Create line items via campaign(action="create_line_items_batch", dry_run=true) → confirm → execute.
 
   - id: build-native-creative
     skill: campaigns

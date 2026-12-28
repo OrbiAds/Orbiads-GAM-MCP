@@ -836,7 +836,7 @@ NOT the same as line_item_lifecycle: line_items handles data updates; line_item_
             ("verify", "Verify that a line item configuration is valid before activation. Read-only."),
             ("approve", "Approve a line item for delivery. Write."),
             ("archive", "Archive a line item. Destructive write."),
-            ("create_batch", "Create multiple standard line items under an order. Write."),
+            ("create_batch", "Not available: use campaign create_line_items_batch or campaign deploy."),
             ("activate_batch", "Activate multiple line items in one call. Write."),
             ("pause_batch", "Pause multiple line items in one call. Write."),
             ("create_adexchange", "Create an Ad Exchange line item. Write. Requires adExchangeEnvironment and targeting."),
@@ -851,7 +851,7 @@ NOT the same as line_item_lifecycle: line_items handles data updates; line_item_
             },
             "order_id": {
                 "type": "integer",
-                "description": "GAM Order ID (required for list_by_order and create_batch).",
+                "description": "GAM Order ID (required for list_by_order).",
             },
         },
     ),

@@ -90,9 +90,9 @@ If `available_units` < `units_bought`, warn the user with the exact numbers and 
 
 For an existing line item being updated, use `reporting(action="get_delivery_forecast_by_line_item", params={line_item_id})` instead.
 
-### 3 — Line item creation (free)
+### 3 — Line item creation (1 credit per line item)
 
-Create line items with `line_items(action="create_batch", params={order_id, line_items: [...]})`. Each line item needs `targeting`, `start_date_time`, `end_date_time`, `cost_per_unit`, `units_bought`, and `line_item_type`.
+Create line items with `campaign(action="create_line_items_batch", params={orderId, adUnitIds: [...], goals: [...], startDateTime, endDateTime, lineItemType, cpmMicros})`: one line item per ad unit, `goals` has one entry per ad unit.
 
 Verify creation with `line_items(action="verify", params={line_item_id})`.
 

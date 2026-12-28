@@ -47,7 +47,7 @@ steps:
     notes: >
       Call companies(area="advertisers", action="find_or_create") to resolve the advertiser.
       Call orders(action="find_or_create") or orders(action="get") for the order.
-      Create line items via line_items(action="create_batch", dry_run=true) → confirm → execute.
+      Create line items via campaign(action="create_line_items_batch", dry_run=true) → confirm → execute.
 
   - id: build-upload-associate
     skill: campaigns
