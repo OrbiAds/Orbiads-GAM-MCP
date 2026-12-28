@@ -975,7 +975,7 @@
       "rest": "NO-REST",
       "cli": null,
       "sub_actions": null,
-      "exempt": "Audit repair 2026-11-23 — MCP campaign.pause/archive act on the campaign's OWN line items (job resourceManifest); no REST read exposes them (live-recap and GET /api/campaigns/{id} return every line item of the order, which may be shared). The CLI command is an honest-failure stub (exit 1), NOT coverage; use `line-items lifecycle --ids` on explicit IDs.",
+      "exempt": "Audit repair 2026-11-23 — MCP campaign.pause/archive act on the campaign's OWN line items (jobs or campaigns gamResources); no REST read exposes them (live-recap and GET /api/campaigns/{id} return every line item of the order, which may be shared). The CLI command is an honest-failure stub (exit 1), NOT coverage; use `line-items lifecycle --ids` on explicit IDs.",
       "status": "EXEMPT",
       "cli_present": null
     },
@@ -1023,12 +1023,12 @@
         "pause": {
           "rest": "NO-REST",
           "cli": null,
-          "exempt": "Audit repair 2026-11-23 — MCP campaign.pause/archive act on the campaign's OWN line items (job resourceManifest); no REST read exposes them (live-recap and GET /api/campaigns/{id} return every line item of the order, which may be shared). The CLI command is an honest-failure stub (exit 1), NOT coverage; use `line-items lifecycle --ids` on explicit IDs."
+          "exempt": "Audit repair 2026-11-23 — MCP campaign.pause/archive act on the campaign's OWN line items (jobs or campaigns gamResources); no REST read exposes them (live-recap and GET /api/campaigns/{id} return every line item of the order, which may be shared). The CLI command is an honest-failure stub (exit 1), NOT coverage; use `line-items lifecycle --ids` on explicit IDs."
         },
         "archive": {
           "rest": "NO-REST",
           "cli": null,
-          "exempt": "Audit repair 2026-11-23 — MCP campaign.pause/archive act on the campaign's OWN line items (job resourceManifest); no REST read exposes them (live-recap and GET /api/campaigns/{id} return every line item of the order, which may be shared). The CLI command is an honest-failure stub (exit 1), NOT coverage; use `line-items lifecycle --ids` on explicit IDs."
+          "exempt": "Audit repair 2026-11-23 — MCP campaign.pause/archive act on the campaign's OWN line items (jobs or campaigns gamResources); no REST read exposes them (live-recap and GET /api/campaigns/{id} return every line item of the order, which may be shared). The CLI command is an honest-failure stub (exit 1), NOT coverage; use `line-items lifecycle --ids` on explicit IDs."
         },
         "archive_eligible": {
           "rest": "POST /api/campaigns/archive-run",
@@ -1149,7 +1149,7 @@
       "rest": "NO-REST",
       "cli": null,
       "sub_actions": null,
-      "exempt": "Audit repair 2026-11-23 — MCP campaign.pause/archive act on the campaign's OWN line items (job resourceManifest); no REST read exposes them (live-recap and GET /api/campaigns/{id} return every line item of the order, which may be shared). The CLI command is an honest-failure stub (exit 1), NOT coverage; use `line-items lifecycle --ids` on explicit IDs.",
+      "exempt": "Audit repair 2026-11-23 — MCP campaign.pause/archive act on the campaign's OWN line items (jobs or campaigns gamResources); no REST read exposes them (live-recap and GET /api/campaigns/{id} return every line item of the order, which may be shared). The CLI command is an honest-failure stub (exit 1), NOT coverage; use `line-items lifecycle --ids` on explicit IDs.",
       "status": "EXEMPT",
       "cli_present": null
     },
