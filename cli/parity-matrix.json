@@ -1389,7 +1389,7 @@
       "tool": "bulk_upload_creatives",
       "module": "creatives",
       "area": "creatives",
-      "rest": "POST /api/creatives/upload-multi",
+      "rest": "POST /api/creatives/upload-images",
       "cli": "creatives upload-images",
       "sub_actions": null,
       "exempt": null,

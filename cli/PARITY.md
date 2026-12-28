@@ -189,7 +189,7 @@
 | `archive_native_style` | FULL | POST /api/gam/native-styles/{style_id}/archive | `native-styles archive` | — |
 | `associate_creative` | FULL | POST /api/gam/licas | `licas create` | — |
 | `bulk_associate_creatives` | FULL | POST /api/gam/licas | `licas create` | — |
-| `bulk_upload_creatives` | FULL | POST /api/creatives/upload-multi | `creatives upload-images` | — |
+| `bulk_upload_creatives` | FULL | POST /api/creatives/upload-images | `creatives upload-images` | — |
 | `compress_image_creative` | FULL | POST /api/creatives/compress-image | `creatives compress-image` | — |
 | `create_audio_creative` | FULL | POST /api/creatives/upload-audio | `creatives upload-audio` | — |
 | `create_classic_native_creative` | FULL | POST /api/creatives/upload-native-classic | `creatives upload-native-classic` | — |
