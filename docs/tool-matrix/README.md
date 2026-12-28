@@ -29,7 +29,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `billing` | 68.5 | 2 | 📖 read | 2 / 0 / 0 | `billing.py:77` |
 | `blueprint` | 78.13 | 20 | ✍️ mixed/write | 10 / 10 / 0 | `blueprint.py:419` |
 | `campaign` | 110.1 | 16 | ✍️ mixed/write | 3 / 10 / 3 | `campaign_ops.py:703` |
-| `companies` | 118 | 23 | ✍️ mixed/write | 13 / 9 / 1 | `advertisers.py:730` |
+| `companies` | 118 | 23 | ✍️ mixed/write | 13 / 9 / 1 | `advertisers.py:736` |
 | `creative_assets` | 68.7d | 22 | ✍️ mixed/write | 1 / 21 / 0 | `creatives.py:1300` |
 | `creative_qa` | 68.6 | 7 | 📖 read | 7 / 0 / 0 | `creative_qa.py:213` |
 | `creative_wrapper_skill` | 76.1 | 13 | ✍️ mixed/write | 5 / 7 / 1 | `creative_wrappers.py:346` |
@@ -969,7 +969,7 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 | `get_my_tenant_id` | `auth.py:324` | 0 | 📖 read |
 | `initiate_gam_auth` | `auth.py:423` | 0 | ✍️ write |
 | `line_item_lifecycle` | `line_items.py:1666` | 0 | ⚠️ destructive |
-| `order_lifecycle` | `orders.py:1051` | 0 | ⚠️ destructive |
+| `order_lifecycle` | `orders.py:1055` | 0 | ⚠️ destructive |
 | `poll_auth_status` | `auth.py:508` | 0 | 📖 read |
 | `reporting_skill` | `reporting.py:4038` | 0 | ✍️ write |
 | `select_gam_network` | `auth.py:642` | 0 | ✍️ write |
