@@ -299,7 +299,7 @@ Writes on campaigns, orders, line items, deals, products and guarded `companies`
 - **Dry-run mode** on all deployment actions — `confirmationToken` TTL 300 seconds
 - **Forecast gate** before inventory commits — availability verified upfront
 - **Audit trail** on every action — who did what, when, with what result
-- **Credit guard** — reads are free (except report runs and exports, 0.5 credit), writes deduct credits transparently
+- **Credit guard** — most reads are free (report runs, exports, alerts and audits cost credits), writes deduct credits transparently
 
 ---
 
@@ -311,7 +311,7 @@ Go to [orbiads.com](https://orbiads.com) and sign up. You get **5 free credits**
 
 ### 2. Connect Google Ad Manager
 
-From the OrbiAds dashboard, click **Connect GAM** and authorize with your Google account. OrbiAds uses OAuth — your GAM credentials never leave Google's infrastructure.
+From the OrbiAds dashboard, click **Connect GAM** and authorize with your Google account. OrbiAds uses OAuth: it never sees your Google password. It stores the access token you grant, encrypted (Cloud KMS), and you can revoke it at any time — from OrbiAds, with `orbiads auth disconnect-gam`, or in your Google account.
 
 ### 3. Configure your AI assistant
 
@@ -370,7 +370,7 @@ CLAUDE.md         ← Claude Code project guidance
 | Pack S | €29 one-time | +50 credits |
 | Pack L | €45 one-time | +100 credits |
 
-Reads are free, except report runs and exports (0.5 credit). Other credits are consumed on write and deploy operations.
+Most reads are free. Report runs and exports (0.5 credit), alerts, tracking audits and account audits cost credits, as do write and deploy operations — see the [tool matrix](./docs/tool-matrix/README.md).
 
 [**Start free →**](https://orbiads.com)
 

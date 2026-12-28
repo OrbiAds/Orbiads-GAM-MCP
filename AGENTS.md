@@ -61,10 +61,10 @@ Connect from Cursor / Codex / Gemini CLI: add to your MCP server config:
 pip install orbiads-cli
 orbiads auth login                 # OAuth Device Flow
 orbiads network info               # Smoke test
-orbiads campaign preview --help    # Drill into commands
+orbiads campaigns --help           # Drill into commands
 ```
 
-Same billing model, same credits, same confirmation tokens as the MCP server.
+Same billing model and same credits as the MCP server. Outside a terminal — which is how an agent runs it — a CLI write needs `--yes`; without it nothing is sent and the exit code is 7. Show the change and its cost, get the user's explicit agreement, then add `--yes`.
 
 ---
 
@@ -75,7 +75,7 @@ MCP does not support hydration-free binary transport between servers (see `_docs
 | Asset | Path | Why |
 |-------|------|-----|
 | Image (< ~100 KB) | MCP `creative_assets` tool — pass base64 inline | ~25K tokens max, tolerable |
-| Any asset with a public/local URL | `creative_assets(action="upload_from_url", url=...)` | 0 LLM tokens — server fetches directly |
+| Any asset with a public/local URL | `creative_assets(action="upload_from_url", params={asset_url, advertiser_id, name})` | 0 LLM tokens — server fetches directly |
 | HTML5 ZIP, video, audio (> 100 KB) | CLI: `orbiads creatives upload <file>` | 0 LLM tokens — local process uploads over HTTPS |
 | Local heavy file, no shell access | Host the file at an HTTP URL, then use `upload_from_url` | Only viable MCP path for large local files |
 
@@ -83,10 +83,10 @@ MCP does not support hydration-free binary transport between servers (see `_docs
 
 ```bash
 # Local file — always use the CLI
-orbiads creatives upload ~/Downloads/banner_300x250.zip --advertiser-id 123 --name "Banner 300x250"
+orbiads creatives upload ~/Downloads/banner_300x250.zip --advertiser-id 123 --name "Banner 300x250" --yes
 
 # Already hosted — use MCP directly
-creative_assets(action="upload_from_url", url="https://cdn.example.com/banner.zip", advertiser_id="123", name="Banner 300x250")
+creative_assets(action="upload_from_url", params={asset_url: "https://cdn.example.com/banner.zip", advertiser_id: 123, name: "Banner 300x250"})
 ```
 
 ---
@@ -95,9 +95,9 @@ creative_assets(action="upload_from_url", url="https://cdn.example.com/banner.zi
 
 1. **Never invent a `tenantId` or `networkCode`.** Always call `get_my_tenant_id` (or `auth check_credentials`) first. If the user has not authenticated, refuse to continue and instruct them to run `orbiads auth login` or open the MCP OAuth flow.
 
-2. **Never bypass `billing_guard`.** Every write operation (cost > 0) requires a fresh `confirmation_token` produced by a preview call. The SHA-256 over the payload locks the preview→execute boundary; any drift fails the token check. Token TTL is 5 minutes.
+2. **Never bypass `billing_guard`.** Every guarded write requires a fresh `confirmation_token` produced by a preview call; the tool matrix says which ones. Some writes (most `deals` ones, `gam_admin`, `upload_from_url`) have **no preview** and execute immediately: recap the change and its cost, and get explicit agreement before the call. The SHA-256 over the payload locks the preview→execute boundary; any drift fails the token check. Token TTL is 5 minutes.
 
-3. **Reads are always free** (cost = 0 credits) and may be called without confirmation. Use them liberally to surface state before proposing writes.
+3. **Most reads are free** and may be called without confirmation. Some cost credits — report runs and exports, alerts, tracking audits, `audit_skill` checks: look up the cost in [`docs/tool-matrix/README.md`](./docs/tool-matrix/README.md) and tell the user before a paid one.
 
 4. **Never retry a failed write more than 2 times.** GAM does not guarantee idempotency on its SOAP `Service.performXxxAction` operations. If a second retry fails, surface the error to the user — do not loop.
 
@@ -117,7 +117,7 @@ Plan a multi-line campaign, validate inventory availability, deploy to GAM, moni
 
 ### B. Account audit (governance / compliance)
 
-Multi-dimensional audit (delivery health, security baseline, inventory hygiene, creative compliance, billing alignment). Recommended pattern in Story 81.4: parallel subagents (one per dimension) that each write to their own output file, aggregated by an orchestrator. Read-only, free.
+Multi-dimensional audit (delivery health, security baseline, inventory hygiene, creative compliance, billing alignment). Recommended pattern in Story 81.4: parallel subagents (one per dimension) that each write to their own output file, aggregated by an orchestrator. Read-only, but a full audit costs at least 7.25 credits (`standards_baseline` alone costs 4–5): estimate and ask first.
 
 ### C. Reporting (analytics)
 
@@ -137,9 +137,9 @@ Ad units, placements, custom targeting, blueprint preferences, multi-site networ
 
 | Layer | Detail |
 | --- | --- |
-| GAM API target | `v202605` (locked — see `compatibleWith.gamApi` in `version.json`) |
+| GAM API target | `v202608` (locked — see `compatibleWith.gamApi` in `version.json`) |
 | MCP protocol | `2025-03-26` (streamable-http transport) |
-| Auth | Google OAuth 2.0 (Authorization Code Flow); per-tenant refresh tokens encrypted at rest via Cloud KMS |
+| Auth | Google OAuth 2.0 (Authorization Code Flow); per-tenant refresh tokens stored by OrbiAds, encrypted at rest via Cloud KMS, revocable at any time |
 | Server runtime | FastAPI + FastMCP, Cloud Run europe-west1, scale-to-zero (cold start ~3 s) |
 | Storage | Firestore Native Mode (`projects/orbiads`) |
 | CLI runtime | Python 3.10+, `httpx` for HTTP, `typer` for CLI |
@@ -150,7 +150,7 @@ Ad units, placements, custom targeting, blueprint preferences, multi-site networ
 ## Setup
 
 ### Prerequisites
-- A Google Ad Manager account with API access enabled (or use the test network 45515589 — note: REST Reports do not work on test networks, only production).
+- A Google Ad Manager account with API access enabled (a GAM test network works too, except for REST Reports, which need a production network).
 - An `orbiads.com` account (sign up free at <https://orbiads.com>, 5 trial credits, no card required).
 - For CLI: Python 3.10+ + `pip`.
 
@@ -214,16 +214,16 @@ orbiads-gam-mcp/                       # this repo (public mirror of orbiads/ su
 ├── docs/
 │   ├── tool-matrix/README.md          # parent tools + actions + costs (generated, source of truth)
 │   ├── custom-skills/README.md        # guide for tenant-authored skills
-│   ├── install/                       # per-tool install guides (claude.md, cursor.md, ...)
+│   ├── install/                       # per-tool install guides (claude.md, openai-codex.md, ...)
 │   └── safety/                        # boundaries, error codes, rollback recipes
 ├── _docs/
 │   └── legacy-tool-mapping.md         # deprecated wrappers → parents (generated)
+├── agents/                            # audit subagents used by /adops audit
 ├── cli/                               # Python CLI source (publishable as orbiads-cli)
 │   ├── src/orbiads_cli/               # implementation
 │   ├── parity-matrix.json             # MCP↔CLI coverage matrix (semi-generated)
 │   └── PARITY.md                      # parity policy and exemptions
-├── shared/                            # legacy shared skills/agents/schemas (transition — sunset in Story 81.4)
-└── extensions/                        # gemini-extension + openai-codex helpers (transition)
+└── install.sh                         # installer (claude, openai, gemini, cli, skills)
 ```
 
 ---
@@ -231,8 +231,8 @@ orbiads-gam-mcp/                       # this repo (public mirror of orbiads/ su
 ## Boundary / fail-safe behaviors
 
 - **`SERVICE_UNAVAILABLE` on pricing tools** — `RateCardService` + `PremiumRateService` were removed from GAM v202502. Pricing-related actions return `SERVICE_UNAVAILABLE` with a clear message. Don't retry.
-- **`REST Reports do not work on test networks`** — explicit error from the `reporting` parent. If you see it, the user is on a test network (e.g. 45515589) and must switch to a production network for reporting.
-- **`CONFIRMATION_REQUIRED`** — every write returns this on the first call. Show the preview to the user, capture their consent, then re-call with the `confirmationToken`.
+- **`REST Reports do not work on test networks`** — explicit error from the `reporting` parent. If you see it, the user is on a test network and must switch to a production network for reporting.
+- **`CONFIRMATION_REQUIRED`** — a guarded write was executed without its token. Show the preview to the user, capture their consent, then re-call with the `confirmationToken`.
 - **`IDEMPOTENCY_KEY_MISMATCH`** — the payload changed between preview and execute. Re-run preview to get a fresh token.
 - **`BILLING_OVERDUE`** — the tenant is past due. Direct them to <https://orbiads.com/billing>.
 - **`DEPRECATED_TOOL`** — info-level, not an error. Old child names still work; agent should plan migration to the parent>child form per [`_docs/legacy-tool-mapping.md`](./_docs/legacy-tool-mapping.md).
@@ -245,7 +245,6 @@ orbiads-gam-mcp/                       # this repo (public mirror of orbiads/ su
 - **Legacy migration** — [`_docs/legacy-tool-mapping.md`](./_docs/legacy-tool-mapping.md) (deprecated wrappers → parent tools)
 - **CLI commands** — [`cli/PARITY.md`](./cli/PARITY.md)
 - **Install guides per tool** — [`docs/install/`](./docs/install/) (Claude, Cursor, Codex, Gemini)
-- **MCP server details** — [`mcp/`](./mcp/) (config samples, auth flow)
 - **Examples by use case** — [`examples/`](./examples/)
 
 ---

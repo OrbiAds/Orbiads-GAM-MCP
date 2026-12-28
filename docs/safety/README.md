@@ -34,7 +34,7 @@
 
 ## Recovery and Escalation
 
-- route multi-stage or blocked flows back through `shared/agents/orchestrator/`;
+- route multi-stage or blocked flows back through the [`orbiads`](../../skills/orbiads/SKILL.md) orchestrator skill;
 - use rollback only after summarizing the blast radius and obtaining explicit approval;
 - consult audit and delivery signals after any sensitive action.
 

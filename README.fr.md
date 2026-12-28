@@ -301,7 +301,7 @@ Les écritures sur les campagnes, ordres, line items, deals, produits et opérat
 - **Mode Simulation (Dry-run)** sur toutes les actions de déploiement — `confirmationToken` valable 300 secondes.
 - **Validation prévisionnelle obligatoire** avant la réservation de l'inventaire — disponibilité vérifiée en amont.
 - **Journal d'audit** complet sur chaque action — qui a fait quoi, quand et avec quel résultat.
-- **Gestion des crédits transparente** — les lectures sont gratuites (sauf exécutions et exports de rapports, 0,5 crédit), les écritures déduisent des crédits de manière transparente.
+- **Gestion des crédits transparente** — la plupart des lectures sont gratuites (les rapports, exports, alertes et audits coûtent des crédits), les écritures déduisent des crédits de manière transparente.
 
 ---
 
@@ -311,7 +311,7 @@ Les écritures sur les campagnes, ordres, line items, deals, produits et opérat
 Rendez-vous sur [orbiads.com](https://orbiads.com) et inscrivez-vous. Vous recevrez **5 crédits gratuits** — aucune carte bancaire requise.
 
 ### 2. Connectez Google Ad Manager
-Depuis le tableau de bord OrbiAds, cliquez sur **Connecter GAM** et autorisez avec votre compte Google. OrbiAds utilise le protocole sécurisé OAuth — vos identifiants GAM ne quittent jamais l'infrastructure sécurisée de Google.
+Depuis le tableau de bord OrbiAds, cliquez sur **Connecter GAM** et autorisez avec votre compte Google. OrbiAds utilise le protocole sécurisé OAuth — il ne voit jamais votre mot de passe Google. Il conserve le jeton d'accès que vous accordez, chiffré (Cloud KMS), et vous pouvez le révoquer à tout moment — depuis OrbiAds, avec `orbiads auth disconnect-gam`, ou dans votre compte Google.
 
 ### 3. Configurez votre assistant IA
 Choisissez votre plateforme et suivez le guide :
@@ -364,7 +364,7 @@ CLAUDE.md         ← Instructions de contribution pour Claude Code sur ce dép�
 | Pack S | 29€ une fois | +50 crédits |
 | Pack L | 45€ une fois | +100 crédits |
 
-Les lectures sont gratuites, sauf les exécutions et exports de rapports (0,5 crédit). Les autres crédits ne sont débités que lors des opérations d'écriture ou de déploiement effectif.
+La plupart des lectures sont gratuites. Les exécutions et exports de rapports (0,5 crédit), les alertes et les audits coûtent des crédits, comme les opérations d'écriture ou de déploiement — voir la [matrice des outils](./docs/tool-matrix/README.md).
 
 [**Essayer gratuitement →**](https://orbiads.com)
 

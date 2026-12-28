@@ -47,8 +47,8 @@ See [`AGENTS.md`](./AGENTS.md) section "Project structure" for the full tree. Hi
 - `cli/` — Python CLI source (`orbiads-cli` publishable to PyPI)
 - `docs/` — install guides, tool matrix, safety
 - `_docs/` — internal docs (legacy mapping, anti-collision rules)
-- `shared/` — transitional folder (pre-Epic 81 layout, will be sunset in Story 81.4)
-- `extensions/` — gemini-extension + openai-codex helpers (transition)
+- `agents/` — audit subagents used by `/adops audit`
+- `install.sh` — installer
 
 ---
 
@@ -79,7 +79,7 @@ Will live in `commands/adops-*.md` with frontmatter `description`, `argument-hin
 | **Backend** (server-side, private) | Python 3.11+, FastAPI, Pydantic V2, FastMCP, Firestore, Cloud Run |
 | **Frontend** (server-side, private) | SvelteKit 5, TypeScript, Tailwind 4 |
 | **Public repo (this)** | Markdown + JSON + Python CLI |
-| **GAM API target** | `v202605` |
+| **GAM API target** | `v202608` |
 | **MCP protocol** | `2025-03-26` (streamable-http) |
 | **Architecture** | Clean: `domain` ← `adapters` ← `services` ← `api` (private repo); spec-driven generation (public repo) |
 | **API format** | JSend-inspired: `{ data, error }`. JSON camelCase on the wire. |
@@ -108,12 +108,10 @@ If you (Claude) are editing this repo to add/change a feature:
    python -m pytest ../scripts/generate_skills/tests/
    ```
 
-5. **Glama stub maintenance** — `orbiads/server.py` is the Glama registry stub. The drift check above
-   also validates it automatically: it fails if any parent tool in the backend catalog is missing from
-   or extra in `server.py`. **Whenever you add, remove, or rename a parent MCP tool:**
-   - Update `server.py` TOOLS list to match (add the `_t(...)` entry or remove it).
-   - Update the tool description with MODE / AUTH / CREDITS / OUTPUT / SIDE EFFECTS / WHEN TO USE.
-   - Re-run `--check` to confirm parity.
+5. **Glama stub maintenance** — `orbiads/server.py` is the Glama registry stub. The generator writes its
+   version, totals, action names, prices and access. The tool texts are hand-written:
+   - Add or remove the `_t(...)` entry when a parent MCP tool is added or removed (`--check` fails otherwise).
+   - Describe AUTH / OUTPUT / SIDE EFFECTS / WHEN TO USE. Never write a price in the text.
    - After the double-push to `orbiads-mcp/main`, trigger a new **Build** on
      [glama.ai](https://glama.ai/mcp/servers/OrbiAds/Orbiads-GAM-MCP) so the registry re-indexes
      the updated tool definitions and recalculates the TDQS score.
@@ -121,7 +119,7 @@ If you (Claude) are editing this repo to add/change a feature:
 6. **CLI release to PyPI** — required whenever `cli/src/` or `cli/pyproject.toml` changes:
 
    ```powershell
-   # 1. Bump version in cli/pyproject.toml (e.g. 1.1.0 → 1.2.0)
+   # 1. Bump version in cli/pyproject.toml, src/orbiads_cli/__init__.py and uv.lock (e.g. 1.1.0 → 1.2.0)
    # 2. Build
    cd orbiads/cli
    uv build
@@ -140,7 +138,7 @@ If you (Claude) are editing this repo to add/change a feature:
 
 ## Safety boundaries (mirror of AGENTS.md but emphasized for Claude)
 
-- ✅ Reads are free, call them liberally for state discovery.
+- ✅ Most reads are free: use them for state discovery. Check the cost of report runs, alerts and audits first.
 - ✅ Use `extended_thinking` before any write.
 - ❌ Never bypass `billing_guard` in the backend or the CLI.
 - ❌ Never call `action="deploy"` on `campaign` without a fresh `confirmation_token`.

@@ -32,5 +32,5 @@
 
 ## Routing Rule
 
-- when a prompt spans more than one family, route through `../../shared/agents/orchestrator/` first;
+- when a prompt spans more than one family, route through the [`orbiads`](../../skills/orbiads/SKILL.md) orchestrator skill first;
 - once the next skill is clear, keep the request narrow so the wrapper stays thin and predictable.
