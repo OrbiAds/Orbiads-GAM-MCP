@@ -21,7 +21,7 @@ The catalogue is organized **parent>child** (parent tools dispatching hundreds o
 | `/adops inventory` | Ad units, placements, targeting taxonomy, blueprint — read-heavy with write gates | `inventory`, `placements`, `targeting`, `blueprint` |
 | `/adops admin` | Teams, sites, labels, custom fields — GAM network admin (MCP surface only) | `gam_admin` |
 
-Slash commands are defined in `commands/adops-*.md`. Claude Code discovers them automatically after `claude plugin install orbiads`.
+Slash commands are defined in `commands/adops-*.md`. Claude Code discovers them automatically after `claude plugin install orbiads@orbiads-gam-mcp`.
 
 > **plan-before-mutate**: all write operations (campaign deploy, deal ADCP create, product publish) require an explicit `ExecutionPlan` preview step (`dry_run: true`) before execution. The plan is signed with a `confirmationToken` (TTL 300 s). Executing without a valid token returns `CONFIRMATION_REQUIRED`.
 
@@ -39,7 +39,8 @@ Authentication:  OAuth 2.0 (per-tenant Google login)
 
 Connect from Claude Code:
 ```bash
-claude /plugin install orbiads
+claude plugin marketplace add OrbiAds/Orbiads-GAM-MCP
+claude plugin install orbiads@orbiads-gam-mcp
 ```
 
 Connect from Cursor / Codex / Gemini CLI: add to your MCP server config:

@@ -91,7 +91,8 @@ The script runs `claude mcp add orbiads --transport http --url https://orbiads.c
 Without cloning, run this in any Claude Code session:
 
 ```text
-/install-github OrbiAds/Orbiads-GAM-MCP
+/plugin marketplace add OrbiAds/Orbiads-GAM-MCP
+/plugin install orbiads@orbiads-gam-mcp
 ```
 
 ### Test

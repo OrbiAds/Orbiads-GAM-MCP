@@ -154,7 +154,8 @@ Connect your AI assistant to our hosted server using the Model Context Protocol:
 ### 2. Claude Code Plugin (Slash Commands)
 Add the `/adops` command set directly into your Claude Code CLI terminal:
 ```bash
-claude plugin install orbiads
+claude plugin marketplace add OrbiAds/Orbiads-GAM-MCP
+claude plugin install orbiads@orbiads-gam-mcp
 ```
 
 ### 3. Agent Skills (Structured Workflows)

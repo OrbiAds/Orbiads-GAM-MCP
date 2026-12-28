@@ -62,7 +62,8 @@ For multi-dimensional audits (`/adops audit`), the recommended pattern is parall
 
 ### Plugin install
 ```bash
-claude plugin install orbiads
+claude plugin marketplace add OrbiAds/Orbiads-GAM-MCP
+claude plugin install orbiads@orbiads-gam-mcp
 ```
 After install, this directory is **copied** to `~/.claude/plugins/marketplaces/<marketplace>/orbiads/` — Claude Code does NOT symlink. That's why we don't use symlinks for cross-file references (they'd break post-install).
 

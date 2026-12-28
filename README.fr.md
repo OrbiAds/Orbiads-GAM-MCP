@@ -154,7 +154,8 @@ Connectez votre assistant IA à notre serveur hébergé via le protocole Model C
 ### 2. Plugin Claude Code (Slash Commands)
 Ajoutez l'ensemble de commandes `/adops` directement dans votre terminal Claude Code :
 ```bash
-claude plugin install orbiads
+claude plugin marketplace add OrbiAds/Orbiads-GAM-MCP
+claude plugin install orbiads@orbiads-gam-mcp
 ```
 
 ### 3. Skills d'Agent (Workflows structurés)
