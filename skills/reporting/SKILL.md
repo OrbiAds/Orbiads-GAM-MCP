@@ -57,7 +57,7 @@ orbiads network info --json    # confirm the active tenant / network
 - **Never invent identifiers.** Do not guess a `tenantId` / `networkCode` / advertiser / order id — resolve them from the session or a read first.
 - **At most 2 write retries**, then stop and report.
 - **Never leak raw SOAP/REST traces** to the user — surface the structured `error` object instead.
-- These rules apply identically on the MCP and CLI surfaces — a CLI write (`orbiads ... create/deploy`) needs the same preview + explicit user confirmation as an MCP write.
+- These rules apply identically on the MCP and CLI surfaces — a CLI write (`orbiads ... create/deploy`) needs the same preview + explicit user confirmation as an MCP write. Outside a terminal it also needs `--yes`; without it the CLI sends nothing and exits with code 7. Add `--yes` only after that confirmation.
 
 ## Reporting grammar — get it right on the first try
 

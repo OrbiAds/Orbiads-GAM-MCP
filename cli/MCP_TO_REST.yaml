@@ -282,7 +282,7 @@ tools:
   audit_inventory:             {area: inventory, rest: "POST /api/gam/inventory/audit", cli: "inventory audit"}  # 61.6
   create_ad_units_batch:       {area: inventory, rest: "POST /api/gam/ad-units", cli: "inventory create-ad-units"}  # 61.6 / 73.4 ; 117-19: save-adunits only stores the selection (no GAM write)
   generate_ads_json:           {area: inventory, rest: "GET /api/gam/inventory/manifest/ads.json", cli: "inventory ads-json"}  # 61.6
-  generate_inventory_blueprint: {area: inventory, rest: "POST /api/gam/blueprint/generate", cli: "inventory blueprint-generate"}  # 61.6
+  generate_inventory_blueprint: {area: inventory, rest: "POST /api/gam/inventory/blueprint/generate", cli: "inventory blueprint-generate"}  # 61.6
   push_inventory_blueprint:    {area: inventory, rest: "POST /api/gam/inventory/blueprint/push", cli: "inventory blueprint-push"}  # 61.6
   get_ad_units_by_ids:         {area: inventory, rest: "POST /api/gam/ad-units/by-ids", cli: "inventory ad-units-by-ids"}  # 62.5
   find_inactive_ad_units:      {area: inventory, rest: "GET /api/gam/ad-units/inactive", cli: "inventory list-inactive"}  # 62.5a
@@ -337,7 +337,7 @@ tools:
   duplicate_line_item:      {area: line_items, rest: "POST /api/gam/line-items/{line_item_id}/duplicate", cli: "line-items duplicate"}     # 61.4
   archive_line_item:        {area: line_items, rest: "POST /api/gam/jobs/{job_id}/line-items/archive", cli: "line-items archive"}           # 61.4
   verify_line_item_setup:   {area: line_items, rest: "GET /api/gam/jobs/{job_id}/verify", cli: "line-items verify"}                         # 61.4
-  update_line_item_targeting: {area: line_items, rest: "NO-REST", cli: "line-items update-targeting", exempt: "Story 100.14 — line-item targeting update is MCP-only (line_items.update_targeting); REST route removed from the READ-only campaigns router."}  # 61.4
+  update_line_item_targeting: {area: line_items, rest: "NO-REST", cli: null, exempt: "Story 100.14 — line-item targeting update is MCP-only (line_items.update_targeting); REST route removed from the READ-only campaigns router."}  # 61.4
   get_line_item:            {area: line_items, rest: "GET /api/gam/line-items/{line_item_id}", cli: "line-items get"}  # 62.3
   list_line_items_by_order: {area: line_items, rest: "GET /api/gam/orders/{order_id}/line-items", cli: "line-items list-by-order"}  # 62.3
   approve_line_item:        {area: line_items, rest: "POST /api/gam/line-items/{line_item_id}/approve", cli: "line-items approve"}  # 62.3

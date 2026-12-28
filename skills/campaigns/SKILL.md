@@ -36,13 +36,13 @@ user-invocable: false
 
 _Orchestrate end-to-end campaigns, orders, line items, creative uploads, creative QA compliance scans, and placement bindings._
 
-**Mode:** mixed (read + write) · **Tools included:** 12 · **Total actions:** 149 · **CLI coverage:** partial (102/149 actions)
+**Mode:** mixed (read + write) · **Tools included:** 12 · **Total actions:** 149 · **CLI coverage:** partial (101/149 actions)
 
 Parent MCP tools: `ad_review_center`, `campaign`, `creative_assets`, `creative_qa`, `creative_wrapper_skill`, `creatives`, `formats`, `gam_jobs`, `jobs`, `line_items`, `live_stream`, `orders`.
 
 ## Surfaces
 
-OrbiAds exposes the same backend through two surfaces; **MCP is the default**. A subset of actions also has a CLI command (`cli_coverage: partial` — 102/149 actions here). Per-action availability (MCP command vs `orbiads <command>` vs `MCP-only`) is listed in [`references/actions.md`](references/actions.md).
+OrbiAds exposes the same backend through two surfaces; **MCP is the default**. A subset of actions also has a CLI command (`cli_coverage: partial` — 101/149 actions here). Per-action availability (MCP command vs `orbiads <command>` vs `MCP-only`) is listed in [`references/actions.md`](references/actions.md).
 
 **Rule:** if an action is marked `MCP-only` in that table, fall back to the MCP surface (or the web app) for it — never improvise a raw REST call or shell around the CLI.
 
@@ -65,7 +65,7 @@ orbiads network info --json    # confirm the active tenant / network
 - **Never invent identifiers.** Do not guess a `tenantId` / `networkCode` / advertiser / order id — resolve them from the session or a read first.
 - **At most 2 write retries**, then stop and report.
 - **Never leak raw SOAP/REST traces** to the user — surface the structured `error` object instead.
-- These rules apply identically on the MCP and CLI surfaces — a CLI write (`orbiads ... create/deploy`) needs the same preview + explicit user confirmation as an MCP write.
+- These rules apply identically on the MCP and CLI surfaces — a CLI write (`orbiads ... create/deploy`) needs the same preview + explicit user confirmation as an MCP write. Outside a terminal it also needs `--yes`; without it the CLI sends nothing and exits with code 7. Add `--yes` only after that confirmation.
 
 ## Full action catalogue
 

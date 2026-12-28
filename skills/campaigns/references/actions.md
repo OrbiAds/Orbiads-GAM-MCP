@@ -11,7 +11,7 @@ user-invocable: false
 
 # OrbiAds GAM — Campaign Operations & Creative QA: Action Catalogue
 
-Full per-tool action reference for the [`orbiads-campaigns`](../SKILL.md) skill. 149 actions across 12 parent tool(s); CLI coverage 102/149 actions.
+Full per-tool action reference for the [`orbiads-campaigns`](../SKILL.md) skill. 149 actions across 12 parent tool(s); CLI coverage 101/149 actions.
 
 **CLI column:** `orbiads <command>` = available on the CLI surface (joined from `cli/parity-matrix.json`); `MCP-only` = no CLI command — call the MCP action (or web app) instead. The two surfaces share the same billing guard and preview → confirm → execute contract.
 
@@ -240,7 +240,7 @@ _Parent jobs tool for the Epic 68.2 catalogue refactor batch._
 _Parent line_items tool for non-lifecycle Line Item operations._
 
 - **Mode:** mixed · **Actions:** 19 (13 writes, 6 reads)
-- **Surfaces:** MCP ✅ · CLI 15/19 actions
+- **Surfaces:** MCP ✅ · CLI 14/19 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
 > **Legacy wrappers:** 16 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
@@ -259,7 +259,7 @@ _Parent line_items tool for non-lifecycle Line Item operations._
 | `pause_batch` | 0 | yes | required | `orbiads line-items pause` |
 | `update` | 0 | yes | required | `orbiads line-items update` |
 | `update_batch` | 0 | yes | required | MCP-only |
-| `update_targeting` | 0 | yes | required | `orbiads line-items update-targeting` |
+| `update_targeting` | 0 | yes | required | MCP-only |
 | `get` | 0 | — | — | `orbiads line-items get` |
 | `get_full` | 0 | — | — | MCP-only |
 | `list` | 0 | — | — | `orbiads line-items list` |

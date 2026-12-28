@@ -1,6 +1,6 @@
 {
   "name": "orbiads",
-  "version": "1.7.0",
+  "version": "1.12.0",
   "description": "Google Ad Manager copilot for AI agents — MCP server (orbiads.com/mcp) + Python CLI. Operate campaigns, audit accounts, run reports, manage inventory, and administer GAM networks from Claude, Cursor, Codex CLI, Gemini CLI, and other LLM tools.",
   "author": {
     "name": "OrbiAds",

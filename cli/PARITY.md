@@ -294,7 +294,7 @@
 | `create_ad_units_batch` | FULL | POST /api/gam/ad-units | `inventory create-ad-units` | — |
 | `find_inactive_ad_units` | FULL | GET /api/gam/ad-units/inactive | `inventory list-inactive` | — |
 | `generate_ads_json` | FULL | GET /api/gam/inventory/manifest/ads.json | `inventory ads-json` | — |
-| `generate_inventory_blueprint` | FULL | POST /api/gam/blueprint/generate | `inventory blueprint-generate` | — |
+| `generate_inventory_blueprint` | FULL | POST /api/gam/inventory/blueprint/generate | `inventory blueprint-generate` | — |
 | `get_ad_unit_tree` | FULL | GET /api/gam/ad-units | `inventory ad-units` | — |
 | `get_ad_units_by_ids` | FULL | POST /api/gam/ad-units/by-ids | `inventory ad-units-by-ids` | — |
 | `list_ad_unit_sizes` | FULL | GET /api/gam/ad-units/sizes | `inventory sizes` | — |
@@ -317,7 +317,7 @@
 | `create_line_item` | EXEMPT | NO-REST | — | — |
 | `create_line_items` | EXEMPT | NO-REST | — | — |
 | `line_items` | EXEMPT | NO-REST | — | `list`: GET /api/gam/line-items / `line-items list` |
-| `update_line_item_targeting` | EXEMPT | NO-REST | `line-items update-targeting` | — |
+| `update_line_item_targeting` | EXEMPT | NO-REST | — | — |
 | `activate_line_items` | FULL | POST /api/gam/jobs/{job_id}/line-items/activate | `line-items activate` | — |
 | `approve_line_item` | FULL | POST /api/gam/line-items/{line_item_id}/approve | `line-items approve` | — |
 | `archive_line_item` | FULL | POST /api/gam/jobs/{job_id}/line-items/archive | `line-items archive` | — |

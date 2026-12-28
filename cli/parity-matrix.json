@@ -2397,7 +2397,7 @@
       "tool": "generate_inventory_blueprint",
       "module": "inventory",
       "area": "inventory",
-      "rest": "POST /api/gam/blueprint/generate",
+      "rest": "POST /api/gam/inventory/blueprint/generate",
       "cli": "inventory blueprint-generate",
       "sub_actions": null,
       "exempt": null,
@@ -2705,11 +2705,11 @@
       "module": "line_items",
       "area": "line_items",
       "rest": "NO-REST",
-      "cli": "line-items update-targeting",
+      "cli": null,
       "sub_actions": null,
       "exempt": "Story 100.14 — line-item targeting update is MCP-only (line_items.update_targeting); REST route removed from the READ-only campaigns router.",
       "status": "EXEMPT",
-      "cli_present": true
+      "cli_present": null
     },
     {
       "tool": "verify_line_item_setup",

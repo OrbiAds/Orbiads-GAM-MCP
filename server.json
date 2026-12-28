@@ -3,7 +3,7 @@
   "name": "io.github.OrbiAds/gam",
   "title": "OrbiAds — Google Ad Manager",
   "description": "The most complete MCP server for Google Ad Manager: campaigns, line items, creatives, inventory, targeting, reporting, yield and ad-ops audits — 50 tools covering 460+ GAM operations.",
-  "version": "1.9.0",
+  "version": "1.12.0",
   "websiteUrl": "https://orbiads.com",
   "repository": {
     "url": "https://github.com/OrbiAds/Orbiads-GAM-MCP",

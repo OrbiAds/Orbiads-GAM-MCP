@@ -15,8 +15,9 @@ Outputs:
   - orbiads/cli/PARITY.md           (human-readable, grouped by GAM area)
 
 Status:
-  FULL       REST endpoint exists AND a CLI command maps to it
-  REST-ONLY  REST endpoint exists, no CLI command  (cheap: pure CLI wrapper)
+  FULL       a REST endpoint is mapped AND the mapped CLI command exists (that the route
+             itself exists is checked by backend/tests/test_cli_route_contract.py)
+  REST-ONLY  REST endpoint mapped, CLI command absent  (cheap: pure CLI wrapper)
   MCP-ONLY   no REST route                          (blocked: needs a route first)
   EXEMPT     intentionally out of parity scope (documented reason)
   UNMAPPED   @mcp.tool with no MCP_TO_REST.yaml entry (curation gap — must fix)
@@ -186,9 +187,7 @@ def classify(entry: dict, cli_present: set[str]) -> str:
     has_rest = bool(rest) and rest != "NO-REST"
     if not has_rest:
         return "MCP-ONLY"
-    if cli:
-        return "FULL"
-    return "REST-ONLY"
+    return "FULL" if cli in cli_present else "REST-ONLY"
 
 
 def _format_sub_actions(sub_actions: dict | None) -> str:

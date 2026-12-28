@@ -53,7 +53,7 @@ orbiads network info --json    # confirm the active tenant / network
 - **No GAM mutation, but not always free.** Every action in this skill is read-only. Log, history and billing reads cost 0 credits; audit scans are billed (e.g. `hygiene_check` 0.5, `standards_baseline` 4 to 5). Check the cost before running a scan.
 - **Never invent identifiers.** Do not guess a `tenantId` or `networkCode` — resolve them from the authenticated session first.
 - **Never leak raw SOAP/REST traces** to the user — surface the structured `error` object instead.
-- These rules apply identically on the MCP and CLI surfaces — a CLI write (`orbiads ... create/deploy`) needs the same preview + explicit user confirmation as an MCP write.
+- These rules apply identically on the MCP and CLI surfaces — a CLI write (`orbiads ... create/deploy`) needs the same preview + explicit user confirmation as an MCP write. Outside a terminal it also needs `--yes`; without it the CLI sends nothing and exits with code 7. Add `--yes` only after that confirmation.
 
 ## Full action catalogue
 

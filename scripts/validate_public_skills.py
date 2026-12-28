@@ -432,7 +432,7 @@ def check_md_links() -> None:
             resolved = (skill_file.parent / href_clean).resolve()
             # Must be within the repo
             try:
-                resolved.relative_to(ORBIADS_DIR.parent)  # repo root = gam-native
+                resolved.relative_to(ORBIADS_DIR.parent)  # repo root
             except ValueError:
                 fail(check, f"{skill_file.relative_to(ORBIADS_DIR)}: link escapes repo → {href!r}")
                 continue
@@ -550,19 +550,20 @@ def check_doc_claims() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Check 12: tool(action="…") references in commands/ and workflows/ are real
+# Check 12: tool(action="…") references in commands/, agents/ and workflows/ are real
 # ---------------------------------------------------------------------------
 
 COMMANDS_DIR = ORBIADS_DIR / "commands"
+AGENTS_DIR = ORBIADS_DIR / "agents"
 
 _ACTION_REF_RE = re.compile(r'\b([a-z_][a-z0-9_]*)\(action="([a-zA-Z0-9_.]+)"')
 _CATALOG_TOOL_RE = re.compile(r"^### `orbiads:([a-z_][a-z0-9_]*)`", re.MULTILINE)
-_CATALOG_ACTION_RE = re.compile(r"^\| `([a-zA-Z0-9_.]+)` \|", re.MULTILINE)
+_CATALOG_ACTION_RE = re.compile(r"^\| `([a-zA-Z0-9_.]+)` \| ([^|]+) \|", re.MULTILINE)
 
 
-def _load_action_catalog() -> dict[str, set[str]]:
-    """Build {parent_tool: {actions}} from all skills/*/references/actions.md."""
-    catalog: dict[str, set[str]] = {}
+def _load_action_catalog() -> dict[str, dict[str, str]]:
+    """Build {parent_tool: {action: published price}} from skills/*/references/actions.md."""
+    catalog: dict[str, dict[str, str]] = {}
     for domain in sorted(DOMAIN_SKILLS):
         text = read_text(SKILLS_DIR / domain / "references" / "actions.md")
         if text is None:
@@ -573,16 +574,16 @@ def _load_action_catalog() -> dict[str, set[str]]:
             m_tool = _CATALOG_TOOL_RE.match(line)
             if m_tool:
                 current_tool = m_tool.group(1)
-                catalog.setdefault(current_tool, set())
+                catalog.setdefault(current_tool, {})
                 continue
             m_action = _CATALOG_ACTION_RE.match(line)
             if m_action and current_tool:
-                catalog[current_tool].add(m_action.group(1))
+                catalog[current_tool][m_action.group(1)] = m_action.group(2).strip()
     return catalog
 
 
 def check_action_references() -> None:
-    """Every tool(action="X") in commands/ and docs/workflows/ must exist in the
+    """Every tool(action="X") in commands/, agents/ and docs/workflows/ must exist in the
     generated catalogues — catches fabricated tool/action names in hand-authored docs."""
     check = "12-action-refs"
     catalog = _load_action_catalog()
@@ -593,6 +594,8 @@ def check_action_references() -> None:
     scan_files: list[Path] = []
     if COMMANDS_DIR.is_dir():
         scan_files += sorted(COMMANDS_DIR.glob("*.md"))
+    if AGENTS_DIR.is_dir():
+        scan_files += sorted(AGENTS_DIR.glob("*.md"))
     if WORKFLOWS_DIR.is_dir():
         scan_files += sorted(WORKFLOWS_DIR.rglob("*.yaml"))
         scan_files += sorted(WORKFLOWS_DIR.rglob("*.md"))
@@ -615,6 +618,45 @@ def check_action_references() -> None:
                 ))
             else:
                 ok(check, f"{rel}: {tool}(action=\"{action}\") grounded in catalogue")
+
+
+# ---------------------------------------------------------------------------
+# Check 14: commands/ and agents/ state the real price of the actions they call
+# ---------------------------------------------------------------------------
+
+_PRICE_RE = re.compile(r"\bfree\b|(\d+(?:\.\d+)?(?:[-–]\d+)?) ?(?:cr|credits?)\b", re.IGNORECASE)
+
+
+def _amounts(price: str) -> set[str]:
+    """Amounts a page may state: "0.5" → {0.5}, "4-5 by framework" → {4-5, 4, 5}."""
+    amount = price.split()[0].replace("–", "-")
+    return {amount, *amount.split("-")} | ({"0"} if "free" in price else set())
+
+
+def check_action_prices() -> None:
+    """A price written right after tool(action="X") must be the published one, and a page
+    that calls a paid action must state its price somewhere."""
+    check = "14-action-prices"
+    catalog = _load_action_catalog()
+    for path in sorted([*COMMANDS_DIR.glob("*.md"), *AGENTS_DIR.glob("*.md")]):
+        rel = path.relative_to(ORBIADS_DIR)
+        text = read_text(path) or ""
+        page = {(m.group(1) or "0").replace("–", "-") for m in _PRICE_RE.finditer(text)}
+        for lineno, line in enumerate(text.splitlines(), 1):
+            refs = list(_ACTION_REF_RE.finditer(line))
+            for i, ref in enumerate(refs):
+                tool, action = ref.groups()
+                price = catalog.get(tool, {}).get(action)
+                if price is None:
+                    continue  # unknown actions are check 12
+                allowed = _amounts(price)
+                end = refs[i + 1].start() if i + 1 < len(refs) else len(line)
+                stated = _PRICE_RE.search(line[ref.end():end])
+                if stated and (stated.group(1) or "0").replace("–", "-") not in allowed:
+                    fail(check, f"{rel}:{lineno}: {tool}.{action} costs {price}, not {stated.group(0)!r}")
+                elif allowed != {"0"} and not allowed & page:
+                    fail(check, f"{rel}:{lineno}: {tool}.{action} costs {price}: the page never says it")
+        ok(check, f"{rel}: prices checked")
 
 
 # ---------------------------------------------------------------------------
@@ -678,6 +720,7 @@ def main() -> int:
     check_doc_claims()
     check_action_references()
     check_workflow_modes()
+    check_action_prices()
 
     # Report
     errors = [f for f in _findings if f.level == "FAIL"]
