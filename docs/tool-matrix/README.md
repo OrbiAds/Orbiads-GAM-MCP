@@ -35,7 +35,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `creative_wrapper_skill` | 76.1 | 13 | ✍️ mixed/write | 5 / 7 / 1 | `creative_wrappers.py:346` |
 | `creatives` | 68.7d | 34 | ✍️ mixed/write | 19 / 11 / 4 | `creatives.py:1266` |
 | `dai_skill` | 98 | 14 | ✍️ mixed/write | 4 / 8 / 2 | `dai_skill.py:190` |
-| `deals` | 64 | 41 | ✍️ mixed/write | 14 / 23 / 4 | `deals.py:1202` |
+| `deals` | 64 | 41 | ✍️ mixed/write | 14 / 23 / 4 | `deals.py:1236` |
 | `formats` | 78.2 | 9 | ✍️ mixed/write | 4 / 4 / 1 | `formats.py:147` |
 | `gam_admin` | 65 | 61 | ✍️ mixed/write | 18 / 41 / 2 | `gam_admin.py:191` |
 | `gam_features` | 68.5 | 3 | 📖 read | 3 / 0 / 0 | `gam_features.py:121` |
@@ -399,23 +399,23 @@ _Parent MCP tool for PMP, PG/PD proposal authoring, and ADCP deal flows._
 |---|---|---|---|
 | `list_deals` | 0 | 📖 read | — |
 | `get_deal` | 0 | 📖 read | — |
-| `create_deal` | 5 (PMP), else by deal size | ✍️ write | — |
-| `update_deal` | 2 | ✍️ write | — |
+| `create_deal` | 5 (PMP), else by deal size | ✍️ write | ✅ required |
+| `update_deal` | 2 | ✍️ write | ✅ required |
 | `list_auctions` | 0 | 📖 read | — |
 | `get_auction` | 0 | 📖 read | — |
-| `create_auction` | 1 | ✍️ write | — |
-| `update_auction` | 1 | ✍️ write | — |
+| `create_auction` | 1 | ✍️ write | ✅ required |
+| `update_auction` | 1 | ✍️ write | ✅ required |
 | `list_buyers` | 0 | 📖 read | — |
 | `get_buyer` | 0 | 📖 read | — |
 | `get_proposal` | 0 | 📖 read | — |
 | `list_proposals` | 0 | 📖 read | — |
-| `create_proposal` | 5 | ✍️ write | — |
-| `update_proposal` | 2 | ✍️ write | — |
-| `archive_proposal` | 0 | ⚠️ destructive | — |
-| `request_buyer_acceptance` | 0 | ✍️ write | — |
-| `reserve_proposal` | 0 | ✍️ write | — |
-| `edit_proposal_for_negotiation` | 0 | ✍️ write | — |
-| `terminate_proposal_negotiations` | 0 | ⚠️ destructive | — |
+| `create_proposal` | 5 | ✍️ write | ✅ required |
+| `update_proposal` | 2 | ✍️ write | ✅ required |
+| `archive_proposal` | 0 | ⚠️ destructive | ✅ required |
+| `request_buyer_acceptance` | 0 | ✍️ write | ✅ required |
+| `reserve_proposal` | 0 | ✍️ write | ✅ required |
+| `edit_proposal_for_negotiation` | 0 | ✍️ write | ✅ required |
+| `terminate_proposal_negotiations` | 0 | ⚠️ destructive | ✅ required |
 | `pause_proposal` | 0 | ✍️ write | ✅ required |
 | `resume_proposal` | 0 | ✍️ write | ✅ required |
 | `unarchive_proposal` | 0 | ✍️ write | ✅ required |
@@ -424,20 +424,20 @@ _Parent MCP tool for PMP, PG/PD proposal authoring, and ADCP deal flows._
 | `push_proposal_to_order` | 0 | ✍️ write | ✅ required |
 | `get_marketplace_comments` | 0 | 📖 read | — |
 | `list_proposal_line_items` | 0 | 📖 read | — |
-| `create_proposal_line_items` | 3 per proposal line item | ✍️ write | — |
-| `update_proposal_line_items` | 1 per proposal line item | ✍️ write | — |
-| `archive_proposal_line_items` | 0 | ⚠️ destructive | — |
+| `create_proposal_line_items` | 3 per proposal line item | ✍️ write | ✅ required |
+| `update_proposal_line_items` | 1 per proposal line item | ✍️ write | ✅ required |
+| `archive_proposal_line_items` | 0 | ⚠️ destructive | ✅ required |
 | `get_proposal_line_item` | 0 | 📖 read | — |
 | `pause_proposal_line_items` | 0 | ✍️ write | ✅ required |
 | `resume_proposal_line_items` | 0 | ✍️ write | ✅ required |
 | `reserve_proposal_line_items` | 0 | ✍️ write | ✅ required |
 | `release_proposal_line_items` | 0 | ✍️ write | ✅ required |
 | `unarchive_proposal_line_items` | 0 | ✍️ write | ✅ required |
-| `create_makegoods` | 3 per makegood | ✍️ write | — |
+| `create_makegoods` | 3 per makegood | ✍️ write | ✅ required |
 | `estimate_deal_cost` | 0 | 📖 read | — |
 | `adcp_validate` | 0 | 📖 read | — |
 | `adcp_preview` | 0 | 📖 read | — |
-| `adcp_create` | 0 | ✍️ write | ✅ required |
+| `adcp_create` | 5 per PMP deal, else by deal size | ✍️ write | ✅ required |
 
 ### `formats` — Epic 78.2
 

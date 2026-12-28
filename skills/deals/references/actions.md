@@ -107,33 +107,33 @@ _Parent MCP tool for PMP, PG/PD proposal authoring, and ADCP deal flows._
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
-| `adcp_create` | 0 | yes | required | MCP-only |
-| `archive_proposal` | 0 | yes | — | MCP-only |
-| `archive_proposal_line_items` | 0 | yes | — | MCP-only |
-| `create_auction` | 1 | yes | — | `orbiads programmatic auctions create` |
-| `create_deal` | 5 (PMP), else by deal size | yes | — | `orbiads programmatic deals create` |
-| `create_makegoods` | 3 per makegood | yes | — | MCP-only |
-| `create_proposal` | 5 | yes | — | MCP-only |
-| `create_proposal_line_items` | 3 per proposal line item | yes | — | MCP-only |
+| `adcp_create` | 5 per PMP deal, else by deal size | yes | required | MCP-only |
+| `archive_proposal` | 0 | yes | required | MCP-only |
+| `archive_proposal_line_items` | 0 | yes | required | MCP-only |
+| `create_auction` | 1 | yes | required | `orbiads programmatic auctions create` |
+| `create_deal` | 5 (PMP), else by deal size | yes | required | `orbiads programmatic deals create` |
+| `create_makegoods` | 3 per makegood | yes | required | MCP-only |
+| `create_proposal` | 5 | yes | required | MCP-only |
+| `create_proposal_line_items` | 3 per proposal line item | yes | required | MCP-only |
 | `discard_proposal_drafts` | 0 | yes | required | `orbiads programmatic proposals discard-drafts` |
-| `edit_proposal_for_negotiation` | 0 | yes | — | MCP-only |
+| `edit_proposal_for_negotiation` | 0 | yes | required | MCP-only |
 | `pause_proposal` | 0 | yes | required | `orbiads programmatic proposals pause` |
 | `pause_proposal_line_items` | 0 | yes | required | `orbiads programmatic proposal-line-items pause` |
 | `push_proposal_to_order` | 0 | yes | required | `orbiads programmatic proposals push-to-order` |
 | `release_proposal_line_items` | 0 | yes | required | `orbiads programmatic proposal-line-items release` |
-| `request_buyer_acceptance` | 0 | yes | — | MCP-only |
+| `request_buyer_acceptance` | 0 | yes | required | MCP-only |
 | `request_buyer_review` | 0 | yes | required | `orbiads programmatic proposals request-buyer-review` |
-| `reserve_proposal` | 0 | yes | — | MCP-only |
+| `reserve_proposal` | 0 | yes | required | MCP-only |
 | `reserve_proposal_line_items` | 0 | yes | required | `orbiads programmatic proposal-line-items reserve` |
 | `resume_proposal` | 0 | yes | required | `orbiads programmatic proposals resume` |
 | `resume_proposal_line_items` | 0 | yes | required | `orbiads programmatic proposal-line-items resume` |
-| `terminate_proposal_negotiations` | 0 | yes | — | MCP-only |
+| `terminate_proposal_negotiations` | 0 | yes | required | MCP-only |
 | `unarchive_proposal` | 0 | yes | required | `orbiads programmatic proposals unarchive` |
 | `unarchive_proposal_line_items` | 0 | yes | required | `orbiads programmatic proposal-line-items unarchive` |
-| `update_auction` | 1 | yes | — | `orbiads programmatic auctions update` |
-| `update_deal` | 2 | yes | — | `orbiads programmatic deals update` |
-| `update_proposal` | 2 | yes | — | MCP-only |
-| `update_proposal_line_items` | 1 per proposal line item | yes | — | MCP-only |
+| `update_auction` | 1 | yes | required | `orbiads programmatic auctions update` |
+| `update_deal` | 2 | yes | required | `orbiads programmatic deals update` |
+| `update_proposal` | 2 | yes | required | MCP-only |
+| `update_proposal_line_items` | 1 per proposal line item | yes | required | MCP-only |
 | `adcp_preview` | 0 | — | — | MCP-only |
 | `adcp_validate` | 0 | — | — | MCP-only |
 | `estimate_deal_cost` | 0 | — | — | MCP-only |
