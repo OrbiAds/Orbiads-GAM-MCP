@@ -53,7 +53,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `preview` | 68.2 | 3 | 📖 read | 3 / 0 / 0 | `preview.py:754` |
 | `pricing_rules` | — | 7 | ✍️ mixed/write | 2 / 5 / 0 | `pricing_rules.py:52` |
 | `products` | 68.8 | 7 | ✍️ mixed/write | 4 / 2 / 1 | `products.py:535` |
-| `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2788` |
+| `reporting` | 68.7b | 33 | ✍️ mixed/write | 26 / 5 / 2 | `reporting.py:2797` |
 | `settings` | 68.1 | 26 | ✍️ mixed/write | 11 / 14 / 1 | `settings.py:668` |
 | `targeting` | 68.6 | 28 | ✍️ mixed/write | 14 / 11 / 3 | `targeting.py:1124` |
 | `tenant_catalog` | 78.1 | 4 | ✍️ mixed/write | 2 / 2 / 0 | `tenant_catalog.py:131` |
@@ -971,7 +971,7 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 | `line_item_lifecycle` | `line_items.py:1665` | 0 | ⚠️ destructive |
 | `order_lifecycle` | `orders.py:1055` | 0 | ⚠️ destructive |
 | `poll_auth_status` | `auth.py:508` | 0 | 📖 read |
-| `reporting_skill` | `reporting.py:4038` | 0 | ✍️ write |
+| `reporting_skill` | `reporting.py:4047` | 0 | ✍️ write |
 | `select_gam_network` | `auth.py:642` | 0 | ✍️ write |
 | `server_info` | `server_info.py:16` | 0 | 📖 read |
 
