@@ -253,7 +253,9 @@ def build_matrix() -> dict:
 
 
 def write_outputs(m: dict, out_json: Path = OUT_JSON, out_md: Path = OUT_MD) -> None:
-    out_json.write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out_json.write_text(
+        json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
 
     c = m["counts"]
     order = ["FULL", "REST-ONLY", "MCP-ONLY", "EXEMPT", "UNMAPPED"]
@@ -299,7 +301,7 @@ def write_outputs(m: dict, out_json: Path = OUT_JSON, out_md: Path = OUT_MD) -> 
             f"| `{r['tool']}` | {r['status']} | {rest_text} | "
             f"{cli_text} | {_format_sub_actions(r.get('sub_actions'))} |"
         )
-    out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out_md.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> int:

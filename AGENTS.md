@@ -95,7 +95,7 @@ creative_assets(action="upload_from_url", params={asset_url: "https://cdn.exampl
 
 1. **Never invent a `tenantId` or `networkCode`.** Always call `get_my_tenant_id` (or `auth check_credentials`) first. If the user has not authenticated, refuse to continue and instruct them to run `orbiads auth login` or open the MCP OAuth flow.
 
-2. **Never bypass `billing_guard`.** Every guarded write requires a fresh `confirmation_token` produced by a preview call; the tool matrix says which ones. Some writes (most `deals` ones, `gam_admin`, `upload_from_url`) have **no preview** and execute immediately: recap the change and its cost, and get explicit agreement before the call. The SHA-256 over the payload locks the preview→execute boundary; any drift fails the token check. Token TTL is 5 minutes.
+2. **Never bypass `billing_guard`.** Every guarded write requires a fresh `confirmation_token` produced by a preview call; the tool matrix says which ones. Some writes (`gam_admin`, for example) have **no preview** and execute immediately: recap the change and its cost, and get explicit agreement before the call. The SHA-256 over the payload locks the preview→execute boundary; any drift fails the token check. Token TTL is 5 minutes.
 
 3. **Most reads are free** and may be called without confirmation. Some cost credits — report runs and exports, alerts, tracking audits, `audit_skill` checks: look up the cost in [`docs/tool-matrix/README.md`](./docs/tool-matrix/README.md) and tell the user before a paid one.
 

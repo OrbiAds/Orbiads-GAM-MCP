@@ -1,6 +1,6 @@
 ---
 name: adops-deal
-description: Manage programmatic deal lifecycle — PMP, private auctions, Marketplace proposals. Most deal writes execute immediately: estimate, recap and get explicit agreement first.
+description: Manage programmatic deal lifecycle — PMP, private auctions, Marketplace proposals. Every write is previewed first, then run with a confirmation token.
 argument-hint: "<list|get|create|update|reserve|validate> [deal-id]"
 allowed-tools: mcp__orbiads__deals,mcp__orbiads__companies,mcp__orbiads__billing,mcp__orbiads__settings
 model: sonnet
@@ -10,8 +10,7 @@ model: sonnet
 
 Always confirm the tenant first: `get_my_tenant_id`.
 
-> **Most `deals` writes have no preview.** `create_deal`, `update_deal`, `create_auction`, `update_auction`, `create_proposal`, `update_proposal`, `request_buyer_acceptance`, `reserve_proposal`, `edit_proposal_for_negotiation`, `terminate_proposal_negotiations` and the create/update of proposal line items run **immediately** with `dry_run: false`; with the default `dry_run: true` the server answers `UNSUPPORTED_DRY_RUN` and writes nothing. That answer is not a preview. Before each of these calls: estimate the cost, show the user a complete recap (object, buyer, price, dates, credits) and wait for their explicit agreement.
-> `adcp_create`, and the pause / resume / release / unarchive actions, do use the preview → `confirmation_token` flow.
+> **Every `deals` write is previewed first.** The first call (default `dry_run: true`) writes nothing: it returns the preview, the cost and a single-use `confirmation_token` valid 5 minutes. Show the preview to the user, wait for their explicit agreement, then repeat the **same params** with `dry_run: false` and that `confirmation_token`. Changed params are refused: preview again.
 
 ## Naming conventions (always fetch before creating)
 
@@ -40,9 +39,9 @@ Ask the user for deal type, then follow the corresponding path:
 1. Fetch available buyers: `deals(action="list_buyers")`.
 2. Fetch naming conventions: `settings(action="get_naming_conventions")`.
 3. Estimate cost: `deals(action="estimate_deal_cost", params={...})`.
-4. Show the recap and the cost, and get the user's explicit agreement.
-5. PMP deal: `deals(action="create_deal", params={private_auction_id, buyer_account_id, floor_price_micros, currency_code, dry_run: false})` — **immediate write, 5 credits** (more for PG/PD, see the estimate), no preview.
-6. Private auction: `deals(action="create_auction", params={display_name, description, dry_run: false})` — **immediate write, 1 credit**, no preview. The floor price and buyer belong to the deals created inside the auction.
+4. Run the write below without a token to get its preview, show it with the cost, and get the user's explicit agreement.
+5. PMP deal: `deals(action="create_deal", params={private_auction_id, buyer_account_id, floor_price_micros, currency_code})` — preview, then token. **5 credits** (more for PG/PD, see the estimate).
+6. Private auction: `deals(action="create_auction", params={display_name, description})` — preview, then token. **1 credit**. The floor price and buyer belong to the deals created inside the auction.
 
 **Marketplace PG/PD proposal through ADCP (token required, credits per the plan's `estimatedCost`):**
 
@@ -53,7 +52,7 @@ Ask the user for deal type, then follow the corresponding path:
 5. Estimate credit cost: `deals(action="estimate_deal_cost", params={...})`.
 6. Preview ADCP: `deals(action="adcp_create", params={request, dry_run: true})` — returns a signed `ExecutionPlan` with `dealSpecs[]`, `packageCount`, `partialFailureRisk`, `estimatedCost`, and `confirmationToken`. Show the full plan to the user. If `partialFailureRisk` is present or high, call out that package 0..N-1 may remain in GAM if package N fails.
 7. Execute ADCP: `deals(action="adcp_create", params={request, dry_run: false, confirmation_token: "<token>"})` — creates through `DealPipeline` (PMP REST / PG SOAP / PD SOAP).
-8. Add line items when needed: `deals(action="create_proposal_line_items", params={proposal_id, line_items: [...], dry_run: false})`. **Immediate write, 3 cr per proposal line item**, no preview: recap and agreement first.
+8. Add line items when needed: `deals(action="create_proposal_line_items", params={proposal_id, line_items: [...]})` — preview, then token. **3 cr per proposal line item**.
 
 ### ADCP token contract
 
@@ -63,21 +62,21 @@ Ask the user for deal type, then follow the corresponding path:
 
 ## update `<deal-id>`
 
-Fetch current state with `deals(action="get_deal")` or `deals(action="get_proposal")`, ask what to change, recap the change and its cost, get the user's agreement, then (all immediate writes, no preview):
+Fetch current state with `deals(action="get_deal")` or `deals(action="get_proposal")`, ask what to change, then run the matching write (preview, agreement, same call with `confirmation_token`):
 
-- PMP deal (2 cr): `deals(action="update_deal", params={deal_id, floor_price_micros, dry_run: false})`.
-- Auction (1 cr): `deals(action="update_auction", params={auction_id, display_name, dry_run: false})`.
-- Marketplace proposal in negotiation: `deals(action="edit_proposal_for_negotiation", params={proposal_ids: [...], dry_run: false})`.
-- Proposal (general update, 2 cr): `deals(action="update_proposal", params={proposal_id, name, dry_run: false})`.
-- Proposal line items (1 cr per line item): `deals(action="update_proposal_line_items", params={line_items: [...], dry_run: false})`.
+- PMP deal (2 cr): `deals(action="update_deal", params={deal_id, floor_price_micros})`.
+- Auction (1 cr): `deals(action="update_auction", params={auction_id, display_name})`.
+- Marketplace proposal in negotiation: `deals(action="edit_proposal_for_negotiation", params={proposal_ids: [...]})`.
+- Proposal (general update, 2 cr): `deals(action="update_proposal", params={proposal_id, name})`.
+- Proposal line items (1 cr per line item): `deals(action="update_proposal_line_items", params={line_items: [...]})`.
 
-For Marketplace proposals requiring buyer sign-off: `deals(action="request_buyer_acceptance", params={proposal_ids: [...], dry_run: false})` after update.
+For Marketplace proposals requiring buyer sign-off: `deals(action="request_buyer_acceptance", params={proposal_ids: [...]})` after update.
 
 ## reserve `<proposal-id>`
 
-Locks inventory and commits budget. Call `deals(action="reserve_proposal", params={proposal_ids: [...], dry_run: false})`. It executes immediately and is irreversible — confirm with the user before executing.
+Locks inventory and commits budget. Call `deals(action="reserve_proposal", params={proposal_ids: [...]})`. Preview, then token. It is irreversible — confirm with the user before executing.
 
-To end an ongoing negotiation: `deals(action="terminate_proposal_negotiations", params={proposal_ids: [...], dry_run: false})` — immediate, confirm with the user first.
+To end an ongoing negotiation: `deals(action="terminate_proposal_negotiations", params={proposal_ids: [...]})` — preview, then token; confirm with the user first.
 
 ## validate
 
@@ -88,7 +87,7 @@ For Marketplace commentary: `deals(action="get_marketplace_comments", params={pr
 ## Hard rules
 
 - Never call `deals(action="adcp_create")` without a dry-run preview first.
-- Never answer `UNSUPPORTED_DRY_RUN` by re-sending `dry_run: false` on your own: that call writes to GAM and charges credits. Recap and ask first.
+- A preview is not a write: never report a deal as created or changed before the call with the `confirmation_token` has succeeded.
 - Always run `adcp_validate` before `adcp_create`.
 - Always estimate cost with `estimate_deal_cost` before proposing a write to the user.
 - Never surface raw buyer IDs in public-facing output.

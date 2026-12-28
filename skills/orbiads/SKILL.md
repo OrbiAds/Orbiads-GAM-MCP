@@ -112,7 +112,7 @@ blueprint push, gam_admin batch_create), follow the **preview→confirm→execut
 
 **Hard rules** (never bypass):
 
-- ❌ Never call `action="deploy"` (or any guarded write) without a `confirmation_token` ≤ 5 min old. Writes without a preview (most `deals` writes, `gam_admin`, `upload_from_url`) execute immediately: full recap, cost and explicit agreement first.
+- ❌ Never call `action="deploy"` (or any guarded write) without a `confirmation_token` ≤ 5 min old. Writes without a preview (`gam_admin`, for example) execute immediately: full recap, cost and explicit agreement first.
 - ❌ Never call `deals(action="adcp_create")` without a dry-run preview and matching `confirmation_token`.
 - ❌ Never retry a failed write more than 2 times in a row. GAM SOAP is not idempotent — surface the error.
 - ❌ Never bypass `billing_guard`. Most reads are free; report runs and exports, alerts, tracking audits and `audit_skill` checks cost credits — check `references/actions.md` before calling.

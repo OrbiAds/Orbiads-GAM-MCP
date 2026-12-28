@@ -31,7 +31,7 @@ Identify the creative type from the asset the user provides, then call the match
 | Native classic | `creative_assets(action="create_classic_native")` | `advertiser_id`, `name`, `headline`, `click_url`, `body`, `call_to_action`, `main_image_base64` + `main_image_filename` |
 | Audio | `creative_assets(action="create_audio")` | `advertiser_id`, `name`, `vast_redirect_url`, `duration_millis` |
 
-If the user provides a URL to an existing hosted asset, use `creative_assets(action="upload_from_url", params={asset_url, advertiser_id, name})` regardless of type — the server auto-detects the format. It has **no preview**: it writes immediately and costs 0.5 cr, so get the user's agreement first.
+If the user provides a URL to an existing hosted asset, use `creative_assets(action="upload_from_url", params={asset_url, advertiser_id, name})` regardless of type — the server auto-detects the format. The first call returns a preview and a `confirmation_token`; after the user agrees, repeat the same params with `dry_run: false` and that token (0.5 cr).
 
 For multiple files in one shot: `creative_assets(action="bulk_upload", params={advertiser_id, files: [...]})` (0.5 cr per file).
 
