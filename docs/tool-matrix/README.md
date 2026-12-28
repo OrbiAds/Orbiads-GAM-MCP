@@ -27,7 +27,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 | `audit` | 117 | 3 | 📖 read | 3 / 0 / 0 | `audit.py:141` |
 | `audit_skill` | 65.0a | 8 | 📖 read | 8 / 0 / 0 | `audit_skill.py:266` |
 | `billing` | 68.5 | 2 | 📖 read | 2 / 0 / 0 | `billing.py:77` |
-| `blueprint` | 78.13 | 20 | ✍️ mixed/write | 10 / 10 / 0 | `blueprint.py:419` |
+| `blueprint` | 78.13 | 20 | ✍️ mixed/write | 10 / 10 / 0 | `blueprint.py:405` |
 | `campaign` | 110.1 | 16 | ✍️ mixed/write | 3 / 10 / 3 | `campaign_ops.py:747` |
 | `companies` | 118 | 23 | ✍️ mixed/write | 13 / 9 / 1 | `advertisers.py:736` |
 | `creative_assets` | 68.7d | 22 | ✍️ mixed/write | 1 / 21 / 0 | `creatives.py:1300` |
