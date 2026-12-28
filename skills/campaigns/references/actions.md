@@ -89,7 +89,7 @@ _Parent creative asset tool for upload/create/compress/transcode actions._
 | `create_vast_redirect` | 0.5 | yes | required | `orbiads creatives upload-vast-redirect` |
 | `create_video` | 0.5 | yes | required | `orbiads creatives upload-video` |
 | `upload_and_associate` | 0.5 | yes | required | `orbiads creatives upload` |
-| `upload_from_url` | 0.5 | yes | — | `orbiads creatives upload-url` |
+| `upload_from_url` | 0.5 | yes | required | `orbiads creatives upload-url` |
 | `upload_html5_zip` | 0.5 | yes | required | `orbiads creatives upload-html5` |
 | `get_video_transcode_status` | 0 | — | — | MCP-only |
 
