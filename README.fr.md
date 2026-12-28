@@ -180,7 +180,7 @@ OrbiAds est un **serveur MCP** hébergé qui connecte votre assistant IA directe
 
 L'image en haut de cette page montre l'échange complet. En résumé :
 
-1. **Vous demandez :** *« Prépare la campagne Soldes d'hiver pour Maison Lorme, du 6 janvier au 2 février, en France, sur le bloc Accueil. 100 000 impressions par format, CPM 4,50 €. »*
+1. **Vous demandez :** *« Prépare la campagne Soldes d'hiver pour Ocrelune, du 6 janvier au 2 février, en France, sur le bloc Accueil. 100 000 impressions par format, CPM 4,50 €. »*
 2. **OrbiAds montre un aperçu :** il vérifie les disponibilités de chaque format, prévient que le 320×50 manquera sans doute son objectif et donne le coût. Rien n'existe encore dans votre réseau.
 3. **Vous confirmez.** OrbiAds crée l'ordre en brouillon et renvoie les liens d'aperçu. La campagne ne diffuse qu'une fois l'ordre approuvé.
 
@@ -196,8 +196,8 @@ Tout dépend de l'endroit où se trouve la création. Un assistant transmet du t
 
 | Votre création est… | Utilisez | Exemple |
 | --- | --- | --- |
-| Un tag ou une redirection | Votre assistant | *« Crée le créatif "Lorme 728x90" pour l'annonceur 5012345678 avec cette redirection CM360 : … »* |
-| En ligne : cloud, CDN ou serveur de l'agence | Votre assistant | *« Crée la campagne Lorme avec ces trois images : »* suivi des adresses |
+| Un tag ou une redirection | Votre assistant | *« Crée le créatif "Ocrelune 728x90" pour l'annonceur 5012345678 avec cette redirection CM360 : … »* |
+| En ligne : cloud, CDN ou serveur de l'agence | Votre assistant | *« Crée la campagne Ocrelune avec ces trois images : »* suivi des adresses |
 | Un fichier sur votre ordinateur | La CLI | Voir ci-dessous |
 
 **Un dossier de ZIP HTML5 reçus par e-mail :**

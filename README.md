@@ -180,7 +180,7 @@ OrbiAds is a hosted **MCP server** that connects your AI assistant directly to G
 
 The image at the top of this page shows the full exchange. In short:
 
-1. **You ask:** *"Prepare the Winter Sale campaign for Maison Lorme, January 6 to February 2, in France, on the Homepage ad unit. 100,000 impressions per size, €4.50 CPM."*
+1. **You ask:** *"Prepare the Winter Sale campaign for Ocrelune, January 6 to February 2, in France, on the Homepage ad unit. 100,000 impressions per size, €4.50 CPM."*
 2. **OrbiAds previews:** it checks the forecast for each size, warns that 320×50 will probably miss its goal, and gives the cost. Nothing exists in your network yet.
 3. **You confirm.** OrbiAds creates the order as a draft and returns preview links. It delivers only once the order is approved.
 
@@ -196,8 +196,8 @@ It depends on where the creative is. An assistant sends text to OrbiAds over MCP
 
 | Your creative is… | Use | Example |
 | --- | --- | --- |
-| A tag or a redirect | Your assistant | *"Create the creative 'Lorme 728x90' for advertiser 5012345678 with this CM360 redirect: …"* |
-| Online: cloud, CDN or agency server | Your assistant | *"Create the Lorme campaign with these three images:"* followed by the URLs |
+| A tag or a redirect | Your assistant | *"Create the creative 'Ocrelune 728x90' for advertiser 5012345678 with this CM360 redirect: …"* |
+| Online: cloud, CDN or agency server | Your assistant | *"Create the Ocrelune campaign with these three images:"* followed by the URLs |
 | A file on your computer | The CLI | See below |
 
 **A folder of HTML5 ZIPs received by email:**
