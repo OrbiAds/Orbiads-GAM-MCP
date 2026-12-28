@@ -17,28 +17,42 @@ orbiads network info --json                # confirm active network context
 
 - If not authenticated: tell the user to run `orbiads auth login` (browser OAuth flow).
 - If multiple networks: run `orbiads network list --json`, ask the user to choose, then
-  `orbiads network switch --network-code <code> --json`.
+  `orbiads network switch --network-code <code> --yes --json`.
 - If credentials expired: same as not authenticated.
 - Auth missing / CLI not installed: `pip install orbiads-cli`.
 
-**`orbiads network info --json` is the tenant-settings oracle for CLI sessions.**
-It includes naming conventions, delivery defaults, campaign presets, preview pages, and
-auto-archival config — the same data `get_naming_conventions` + `get_delivery_defaults` +
-`list_presets` + `get_tenant_settings` return via MCP. Read it once at Phase 0; store the
-result for use throughout the session.
+**Tenant settings are separate commands** (`network info` only describes the GAM connection):
+
+```bash
+orbiads settings naming get --json               # naming templates
+orbiads settings delivery-defaults get --json    # delivery defaults
+orbiads settings presets list --json             # campaign presets
+```
+
+Read them once at Phase 0 and keep the result for the session.
+
+---
+
+## Writes need `--yes`
+
+You run without a terminal, so the CLI cannot ask its confirmation question: a write without
+`--yes` sends nothing and exits with code **7**. Do not treat that code as a failure to work
+around. Show the user what will change and what it costs, wait for their explicit agreement,
+then run the same command with `--yes`. Commands with a server preview print it before refusing:
+use it as the recap.
 
 ---
 
 ## `--json` discipline
 
-**Always pass `--json`** to every CLI call. Without it, output is human-readable and
-unparseable by the model. Structured output is required to extract IDs and status fields.
+**Pass `--json`** to every CLI call (any position on the line). The output is the data itself,
+without a `data` envelope: use `jq -r '.[0].id'`, not `jq -r '.data[0].id'`.
 
 ---
 
 ## Fallback naming conventions
 
-When `orbiads network info --json` shows null templates (user has not configured naming),
+When `orbiads settings naming get --json` shows null templates (user has not configured naming),
 apply these defaults:
 
 | Entity      | Pattern                                    | Example                              |
@@ -68,12 +82,12 @@ orbiads auth status --json
 orbiads network info --json
 # If network not active:
 orbiads network list --json
-orbiads network switch --network-code <code> --json
+orbiads network switch --network-code <code> --yes --json     # after the user chose it
 ```
 
 ### Phase 1 — Inventory discovery
 ```bash
-# Check presets first (already in network info output)
+orbiads settings presets list --json                      # presets first
 orbiads inventory ad-units --json
 orbiads inventory ad-units --search "<name>" --json
 orbiads inventory placements --json
@@ -92,9 +106,9 @@ orbiads reporting forecast-availability <lineItemId> --json                 # av
 ```bash
 # Search before creating (avoid duplicates)
 orbiads advertisers find --name "<brand>" --json          # exact-name match, read-only
-orbiads advertisers create --name "<brand>" --json        # 0.5 credit
+orbiads advertisers create --name "<brand>" --yes --json  # 0.5 credit, after agreement
 orbiads orders list --advertiser-id <id> --json
-orbiads orders create --advertiser-id <id> --name "<name>" --json  # 0.5 credit
+orbiads orders create --advertiser-id <id> --name "<name>" --yes --json  # 0.5 credit, after agreement
 ```
 
 ### Phase 4 — Line items
@@ -107,7 +121,7 @@ orbiads line-items list --order-id <orderId> --json
 ### Phase 5 — Creatives
 ```bash
 orbiads creatives upload <path> --name "<name>" --advertiser-id <id> \
-  --type image --size 300x250 --destination-url "<url>" --json          # 0.5 credit
+  --type image --size 300x250 --destination-url "<url>" --yes --json    # 0.5 credit, after agreement
 orbiads creatives get <id> --json                        # verify creation
 orbiads creatives list --name-contains "<name>" --json
 ```
@@ -116,24 +130,23 @@ orbiads creatives list --name-contains "<name>" --json
 ```bash
 orbiads campaigns get <id> --json                        # inspect full config
 orbiads creatives get <id> --json                        # check compliance + SSL fields
-orbiads campaigns deploy <id> --dry-run --json           # simulate (preview, free)
+orbiads campaigns dry-run <id> --json                    # simulate (preview, free)
 ```
 
 ### Phase 7 — Deploy & poll
+
+A campaign is deployed with `campaign(action="deploy")` on the MCP server or in the web app
+(5 credits, explicit user confirmation), not from the CLI. The CLI only deploys a job already
+prepared in the web app: `orbiads campaigns deploy <id> --job-id <job>` returns the plan and a
+token; run it again with `--confirmation-token <token> --yes` once the user agreed.
+
+The CLI can follow the result:
+
 ```bash
-# Deploy (5 credits — requires explicit user confirmation)
-orbiads campaigns deploy <id> --yes --json
+orbiads campaigns get <id> --json | jq -r '.status'
 ```
 
-Deploy polling loop (max 5 minutes):
-```bash
-for i in $(seq 1 30); do
-  sleep 10
-  STATUS=$(orbiads campaigns get <id> --json | jq -r '.data.status')
-  echo "Status: $STATUS"
-  if [ "$STATUS" = "deployed" ] || [ "$STATUS" = "failed" ]; then break; fi
-done
-```
+Poll at most 5 minutes, every 10 seconds, until the status is `deployed` or `failed`.
 
 Post-deploy monitoring:
 ```bash
@@ -163,15 +176,13 @@ orbiads reporting run --dimensions DATE,LINE_ITEM_NAME --metrics IMPRESSIONS,CLI
 
 ## Tenant-settings interplay
 
-`orbiads network info --json` returns the tenant's OrbiAds configuration. Key fields:
-
-- `namingConventions.orderTemplate` / `lineItemTemplate` / `creativeTemplate` / `nativeStyleTemplate`
-  — the backend expands these automatically. When set, the `--name` values you pass are macro
-  inputs, not final names. When null, the backend uses `--name` as-is (apply fallback table above).
-- `deliveryDefaults.*` — applied automatically on entity creation. Only pass explicit flags when
-  the campaign brief overrides a default.
-- `presets` — pre-configured ad-unit + targeting bundles. Check before manual inventory discovery.
-- `tenantSettings.previewPages` — site page URLs for in-context creative preview.
+- Naming templates (`settings naming get`): the backend expands them automatically. When set, the
+  `--name` values you pass are macro inputs, not final names. When null, the backend uses `--name`
+  as-is (apply the fallback table above).
+- Delivery defaults (`settings delivery-defaults get`): applied automatically on entity creation.
+  Only pass explicit flags when the campaign brief overrides a default.
+- Presets (`settings presets list`): pre-configured ad-unit + targeting bundles. Check them before
+  manual inventory discovery.
 
 ---
 
@@ -193,9 +204,9 @@ showing which actions are mapped and which are `MCP-only`.
 
 **Source: cli-bootstrap / cli-campaign (2026-06-11 harvest)**
 
-- `orbiads network info --json` (not just `auth status`) confirms tenant configuration is
-  active. Always run both in the bootstrap sequence.
-- CLI does not have a `find_or_create_advertiser` equivalent; always search first, then create
+- `orbiads network info --json` (not just `auth status`) confirms the GAM connection. Always run
+  both in the bootstrap sequence.
+- Always search for an advertiser first, then create
   only if not found — prevents duplicates.
 - Line item type defaults: if the brief does not specify, use the tenant's configured
   `deliveryDefaults.lineItemType`. Falling back to `STANDARD` without checking is wrong.
@@ -209,6 +220,6 @@ showing which actions are mapped and which are `MCP-only`.
 - GAM rule: Order names must be unique across the **entire network** (not just per advertiser).
 - Test networks: available for writes, but the REST Reporting API does not work there.
   Use `orbiads reporting run` only against production networks.
-- Dry-run (`--dry-run`) is free and must be shown to the user before executing a real deploy.
-  The `--yes` flag bypasses the interactive prompt but still requires explicit user confirmation
-  in the conversation before the agent runs the command.
+- `orbiads campaigns dry-run <id>` is free and must be shown to the user before a real deploy.
+- `--yes` answers the CLI question; it never replaces the user's explicit agreement in the
+  conversation.

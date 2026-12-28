@@ -120,7 +120,7 @@ def test_ctv_action(authenticated_config, tmp_path):
     client = _mock_client(post={"affected": 3})
     f = _write_json(tmp_path, {"valueIds": ["v1", "v2"], "action": "ACTIVATE"})
     with patch("orbiads_cli.commands.custom_targeting_values.get_client", return_value=client):
-        result = runner.invoke(app, ["custom-targeting-values", "action", "--file", f])
+        result = runner.invoke(app, ["custom-targeting-values", "action", "--file", f, "--yes"])
     assert result.exit_code == 0
     client.post.assert_called_once_with(
         "/api/gam/custom-targeting-values/action",
@@ -163,7 +163,7 @@ def test_audiences_action(authenticated_config, tmp_path):
     client = _mock_client(post={"affected": 2})
     f = _write_json(tmp_path, {"segmentIds": ["s1", "s2"], "action": "DEACTIVATE"})
     with patch("orbiads_cli.commands.audiences.get_client", return_value=client):
-        result = runner.invoke(app, ["audiences", "action", "--file", f])
+        result = runner.invoke(app, ["audiences", "action", "--file", f, "--yes"])
     assert result.exit_code == 0
     client.post.assert_called_once_with(
         "/api/gam/audience-segments/action",
@@ -318,6 +318,6 @@ def test_reporting_forecast(authenticated_config, tmp_path, verb, path):
 def test_reporting_gam_reports_delete(authenticated_config):
     client = _mock_client(delete={"ok": True})
     with patch("orbiads_cli.commands.reporting.get_client", return_value=client):
-        result = runner.invoke(app, ["reporting", "gam-reports", "delete", "g1"])
+        result = runner.invoke(app, ["reporting", "gam-reports", "delete", "g1", "--yes"])
     assert result.exit_code == 0
     client.delete.assert_called_once_with("/api/gam/reports/gam-reports/g1")

@@ -220,7 +220,7 @@ def placements(
         params: dict[str, str | int] = {"limit": limit}
         data = client.get("/api/gam/placements", params=params)
         if isinstance(data, dict):
-            items = data.get("placements", data.get("results", []))
+            items = data.get("items", [])
         else:
             items = data if isinstance(data, list) else []
         render(items, _PLACEMENT_COLUMNS, out)
@@ -1199,6 +1199,8 @@ def delete_key(
     key_id: str = typer.Argument(..., help="Custom targeting key ID"),
 ):
     """Delete a custom targeting key."""
+    if not confirm(f"Delete custom targeting key {key_id} and its values?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         get_client().delete(f"/api/gam/custom-targeting-keys/{key_id}")
         info(f"Custom targeting key {key_id} deleted.")
@@ -1230,6 +1232,8 @@ def placement_archive(
     placement_id: str = typer.Argument(..., help="Placement ID"),
 ):
     """Archive a placement."""
+    if not confirm(f"Archive placement {placement_id}?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         get_client().delete(f"/api/gam/placements/{placement_id}")
         info(f"Placement {placement_id} archived.")
@@ -1357,13 +1361,17 @@ def archive_inactive(
     """Archive a batch of inactive ad units (preview, then confirmation; Story 62.5a)."""
     payload = _load_json_payload(file)
     effective_ctx = OutputContext(format=ctx.obj.format, yes=ctx.obj.yes or yes)
+    ids = payload.get("adUnitIds") if isinstance(payload, dict) else None
+    if not isinstance(ids, list) or not ids:
+        typer.echo("Error: the JSON file must hold a non-empty adUnitIds array.", err=True)
+        raise typer.Exit(code=2)
     try:
         client = get_client()
         data = run_guarded_post(
             lambda body: client.post("/api/gam/ad-units/archive-inactive", json=body),
             payload,
             ctx=effective_ctx,
-            prompt=f"Archive {len(payload.get('adUnitIds') or [])} ad unit(s)?",
+            prompt=f"Archive {len(ids)} ad unit(s): {', '.join(map(str, ids))}?",
             confirm_fn=confirm,
             two_step=True,
         )

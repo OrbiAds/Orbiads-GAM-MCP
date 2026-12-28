@@ -1,91 +1,65 @@
-# github-action-audit.yml — Automated AdOps Auditing via OrbiAds CLI
+# github-action-audit.yml — nightly Google Ad Manager check with the OrbiAds CLI
 #
 # Place this file in your repository at: .github/workflows/orbiads-audit.yml
 #
-# This workflow runs on a cron schedule (e.g., every night) to check your Google Ad Manager
-# network hygiene, scan for inactive ad units, and run delivery reports, sending alerts if needed.
+# Sign-in: the CLI has no API token. It uses the session created by `orbiads auth login`.
+#   1. On your computer: orbiads auth login
+#   2. Save the content of ~/.orbiads/config.json as the repository secret ORBIADS_CONFIG.
+# This file gives access to your OrbiAds account: use a private repository and a dedicated
+# OrbiAds user. If the job fails with exit code 4, sign in again and update the secret.
+#
+# The job only reads. Any CLI write would need --yes here (no terminal): without it the CLI
+# writes nothing and exits with code 7.
 
-name: Nightly Google Ad Manager Audit & Reporting
+name: Nightly Google Ad Manager check
 
 on:
   schedule:
-    - cron: '0 2 * * *' # Runs every night at 2:00 AM UTC
-  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+    - cron: '0 2 * * *' # every night at 2:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  run-adops-audit:
+  adops-check:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-          cache: 'pip'
+          python-version: '3.12'
 
-      - name: Install OrbiAds CLI
-        run: |
-          pip install orbiads-cli
-          orbiads --version
+      - name: Install the OrbiAds CLI
+        run: pip install orbiads-cli
 
-      - name: Configure OrbiAds Context
+      - name: Restore the CLI session
         env:
-          # Authenticate with the OrbiAds hosted backend.
-          # Generate your token from the OrbiAds Dashboard (orbiads.com/settings).
-          # Add ORBIADS_TOKEN to your GitHub Repository Secrets.
-          ORBIADS_TOKEN: ${{ secrets.ORBIADS_TOKEN }}
-          # Set your default GAM Network Code (e.g., 12345678)
-          GAM_NETWORK_CODE: ${{ secrets.GAM_NETWORK_CODE }}
+          ORBIADS_CONFIG: ${{ secrets.ORBIADS_CONFIG }}
         run: |
-          # Write credentials to CLI config
-          orbiads config set token "$ORBIADS_TOKEN"
-          orbiads config set network_id "$GAM_NETWORK_CODE"
-          
-          # Verify connection status
+          install -d -m 700 ~/.orbiads
+          (umask 077 && printf '%s' "$ORBIADS_CONFIG" > ~/.orbiads/config.json)
           orbiads auth status
 
-      - name: Step 1 — Verify Credit Balance
+      - name: Check the credit balance
         run: |
-          # Alerts if remaining credits are low (under 10 credits)
-          BALANCE=$(orbiads billing balance --json | jq -r '.balance')
-          echo "Current Credit Balance: $BALANCE"
-          if [ "$BALANCE" -lt 10 ]; then
-            echo "::warning title=Low Credits::OrbiAds credit balance is low ($BALANCE remaining). Re-charge at orbiads.com."
+          CREDITS=$(orbiads billing balance --json | jq -r '.credits')
+          echo "Credits: $CREDITS"
+          if jq -en --argjson c "$CREDITS" '$c < 10' > /dev/null; then
+            echo "::warning title=Low credits::$CREDITS OrbiAds credits left."
           fi
 
-      - name: Step 2 — Run Delivery Health Audit
-        run: |
-          # Query delivery log changes in the last 24 hours
-          orbiads audit log --json
+      - name: List ad units without impressions for 30 days
+        run: orbiads inventory list-inactive --days 30 --json > inactive-ad-units.json
 
-      - name: Step 3 — Scan for Inactive Ad Units
+      - name: Yesterday's delivery (0.5 credit)
         run: |
-          # Identify ad units that haven't received traffic for > 30 days
-          orbiads inventory list-inactive --days 30 --json > inactive-ad-units.json
-          COUNT=$(jq '. | length' inactive-ad-units.json)
-          echo "Found $COUNT inactive ad units."
-          
-          # Optional: archive them if any found (requires credits)
-          # if [ "$COUNT" -gt 0 ]; then
-          #   orbiads inventory archive-inactive --yes
-          # fi
+          DAY=$(date -u -d yesterday +%F)
+          orbiads reporting run --dimensions DATE,ORDER_NAME --metrics AD_SERVER_IMPRESSIONS,AD_SERVER_CLICKS \
+            --start "$DAY" --end "$DAY" --output csv > delivery-report.csv
 
-      - name: Step 4 — Run Delivery Report
-        env:
-          # ID of the report template configured in your GAM account
-          REPORT_TEMPLATE_ID: ${{ secrets.GAM_REPORT_TEMPLATE_ID }}
-        run: |
-          # Run report and export results to CSV
-          orbiads reporting run --template "$REPORT_TEMPLATE_ID" --output csv > delivery-report.csv
-          echo "Report generated successfully."
-
-      - name: Upload Audit Artifacts
-        uses: actions/artifacts-upload@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: adops-audit-reports
+          name: adops-reports
           path: |
             inactive-ad-units.json
             delivery-report.csv

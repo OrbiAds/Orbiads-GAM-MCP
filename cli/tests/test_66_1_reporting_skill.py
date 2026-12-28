@@ -66,7 +66,11 @@ def test_skill_params_file_schedule_from_template(authenticated_config, tmp_path
         tmp_path,
         {"templateReportId": "tpl-42", "newDisplayName": "Custom"},
     )
-    client = _mock_client(post_ret={"action": "schedule_from_template", "newReportId": "r-99"})
+    client = _mock_client()
+    client.post.side_effect = [
+        {"action": "schedule_from_template", "preview": [], "confirmationToken": "tok"},
+        {"action": "schedule_from_template", "newReportId": "r-99"},
+    ]
     with patch("orbiads_cli.commands.reporting.get_client", return_value=client):
         result = runner.invoke(
             app,
@@ -77,11 +81,15 @@ def test_skill_params_file_schedule_from_template(authenticated_config, tmp_path
                 "schedule_from_template",
                 "--params-file",
                 payload_file,
+                "--yes",
             ],
         )
     assert result.exit_code == 0, result.output
-    client.post.assert_called_once()
-    posted_json = client.post.call_args.kwargs["json"]
+    # The server answers a preview by default: the token must come back in a second call.
+    dry, posted_json = (c.kwargs["json"] for c in client.post.call_args_list)
+    assert dry["params"]["dryRun"] is True
+    assert posted_json["params"]["confirmationToken"] == "tok"
+    assert "dryRun" not in posted_json["params"]
     assert posted_json["action"] == "schedule_from_template"
     assert posted_json["params"]["templateReportId"] == "tpl-42"
     assert posted_json["params"]["newDisplayName"] == "Custom"

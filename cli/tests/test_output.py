@@ -11,6 +11,7 @@ import sys
 from unittest.mock import patch
 
 import pytest
+import typer
 
 from orbiads_cli.output import OutputContext, confirm, error, render, render_detail
 
@@ -214,13 +215,13 @@ class TestConfirm:
         ctx = OutputContext(yes=True)
         assert confirm("Delete everything?", ctx) is True
 
-    def test_confirm_non_tty_returns_true(self):
-        """When stderr is not a TTY, confirm() auto-accepts."""
-        ctx = OutputContext(yes=False)
-        with patch.object(sys, "stderr") as mock_stderr:
-            mock_stderr.isatty.return_value = False
-            result = confirm("Continue?", ctx)
-        assert result is True
+    def test_confirm_without_a_terminal_refuses(self, capsys):
+        """Nobody can read the question: refuse with a dedicated exit code (C28)."""
+        with pytest.raises(typer.Exit) as exc:
+            confirm("Continue?", OutputContext(yes=False))
+        assert exc.value.exit_code == 7
+        err = capsys.readouterr().err
+        assert "Nothing was executed" in err and "--yes" in err
 
 
 # ===========================================================================

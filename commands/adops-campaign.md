@@ -48,7 +48,7 @@ Error handling:
 
 ## plan-deployment
 
-Call `campaign(action="plan_deployment", params={preset, ...})`.
+Call `campaign(action="plan_deployment", params={preset, params: {...}})`.
 
 Available presets: `display_banner`, `video_vast`, `video_hosted`, `audio_vast`, `audio_hosted`, `custom_spec`. Pass `product_id` when an ADCP Product should prefill placements, pricing, and formats.
 
@@ -56,55 +56,51 @@ The server returns a signed `ExecutionPlan` with `dry_run=true` implied. It is f
 
 ## deploy-media
 
-Call `campaign(action="deploy_media", params={confirmation_token})`.
+Call `campaign(action="deploy_media", params={preset, params, confirmation_token})` with the **same** `preset` and `params` as the plan.
 
-This executes through the unified `CampaignPipeline.deploy` saga. It costs credits using the same grid as `deploy`, and it requires a `confirmation_token` from `plan_deployment` or `dry_run`.
+This executes through the unified `CampaignPipeline.deploy` saga. It costs 1 credit per line item, and it requires the `confirmation_token` from `plan_deployment`.
 
 Non-regression: `campaign(action="deploy")` remains the entry point for campaigns coming from a Firestore `CampaignDocument` or a legacy job.
 
 ## Full deploy flow (new campaign)
 
-### 1 — Advertiser and order setup (free)
+Credits: advertiser created 0.5 · deploy **5** · line items created outside this flow 1 each. Reads and forecasts are free. The `dry_run` gives the exact `estimatedCost`.
 
-Resolve the advertiser with `companies(area="advertisers", action="find_or_create", params={name, type: "ADVERTISER"})` — `companies` takes `area` + `action`, not a dotted `action="advertisers.find_or_create"`. Then resolve or create the order with `orders(action="find_or_create", params={name, advertiser_id, traffic_amount, start_date, end_date})`.
+### 1 — Advertiser (0.5 cr if it has to be created)
 
-If the order already exists, fetch it with `orders(action="get")` and verify it is in `DRAFT` or `APPROVED` status before continuing.
+Look the advertiser up first with `companies(area="advertisers", action="find", params={name})` (free). If it does not exist, `companies(area="advertisers", action="find_or_create", params={name, dry_run: true})` previews the creation; execute it with `dry_run: false` and the `confirmation_token` after the user agrees. `companies` takes `area` + `action`, not a dotted `action="advertisers.find_or_create"`.
+
+Do **not** create the order here: describe it by `orderName` in step 3 and the deployment creates it. To add to an existing order, check it with `orders(action="get", params={order_id})` and pass its id as `meta.orderId`.
 
 ### 2 — Inventory forecast (free, mandatory before any write)
 
-Before creating a single line item, verify the campaign can actually deliver. Call:
+Before writing anything, verify the campaign can actually deliver. Call:
 
 ```text
 reporting(action="get_standalone_forecast", params={
-  targeting: { ad_unit_ids, geo_targets, device_categories },
+  ad_unit_ids: [...],
+  start_date,
+  end_date,
+  primary_goal_units,
+  creative_sizes: [{width, height}],
+  geo_targeting,
+  key_values,
   line_item_type,
-  start_date_time,
-  end_date_time,
-  units_bought,
-  cost_type,
-  cost_per_unit
+  cpm_micro_amount
 })
 ```
 
-If `available_units` < `units_bought`, warn the user with the exact numbers and ask how to proceed (reduce goal, change targeting, or accept overbooking). Never silently continue with an impossible goal.
+If `availableUnits` < the goal, warn the user with the exact numbers and ask how to proceed (reduce goal, change targeting, or accept overbooking). Never silently continue with an impossible goal.
 
 For an existing line item being updated, use `reporting(action="get_delivery_forecast_by_line_item", params={line_item_id})` instead.
 
-### 3 — Line item creation (1 credit per line item)
+### 3 — Draft (free, no GAM write)
 
-Create line items with `campaign(action="create_line_items_batch", params={orderId, adUnitIds: [...], goals: [...], startDateTime, endDateTime, lineItemType, cpmMicros})`: one line item per ad unit, `goals` has one entry per ad unit.
+`campaign(action="create_draft", params={meta: {advertiserId, orderName}, delivery: {...}, groups: [...]})` stores the campaign in OrbiAds: order, line items, creatives and targeting in one object. Preview, confirm, then execute with the `confirmation_token`; the answer carries the `campaign_id`.
 
-Verify creation with `line_items(action="verify", params={line_item_id})`.
+Before adding a third-party tag, check it with `creative_qa(action="validate_tag_snippet", params={snippet})` (free) — do not use a non-SSL creative without warning the user.
 
-### 4 — Creative association (free)
-
-Associate creatives with `campaign(action="create_licas", params={line_item_id, creative_ids: [...]})`. Run a quick compliance check first with `creative_qa(action="scan_creative_compliance", params={creative_id})` — do not associate a non-SSL creative without warning the user.
-
-### 5 — Forecast recheck before deploy (free)
-
-After line items and creatives are in place, recheck deliverability: `reporting(action="get_prospective_delivery_forecast", params={line_item_id})`. This catches targeting conflicts that only appear after full setup. If the forecast degrades significantly from step 2, surface the delta to the user.
-
-### 6 — Preview and deploy (costs credits)
+### 4 — Preview and deploy (5 credits)
 
 Call `campaign(action="dry_run", params={campaign_id})` to get the signed `ExecutionPlan`. Show the user:
 
@@ -114,27 +110,31 @@ Call `campaign(action="dry_run", params={campaign_id})` to get the signed `Execu
 - `confirmationToken`
 - Token expiry (300 seconds)
 
-Then wait for explicit confirmation. Call `campaign(action="deploy", params={campaign_id, confirmation_token: "<token>"})` to execute.
+Then wait for explicit confirmation. Call `campaign(action="deploy", params={campaign_id, dry_run: false, confirmation_token: "<token>"})` to execute.
 
 On `CONFIRMATION_REQUIRED`: token missing, re-run `dry_run`. On `PAYLOAD_MISMATCH`: payload changed, re-run `dry_run`. On `TOKEN_EXPIRED`: token expired, re-run `dry_run`.
 
-### 7 — Order approval (free)
+### 5 — Order approval (free)
 
-After deploy, approve the order: `orders(action="approve", params={order_id})`. Then verify delivery has started: `reporting(action="check_delivery_status", params={job_id: campaign_id})`.
+After deploy, approve the order: `orders(action="approve", params={order_id})` — preview, confirm, then execute with the token. Then verify delivery has started: `reporting(action="check_delivery_status", params={job_id})`.
+
+### Adding creatives to existing line items
+
+`campaign(action="create_licas", params={creative_id, line_item_ids: [...]})` associates one creative with several line items (free, token required). Check the creative first with `creative_qa(action="validate_creative_ssl", params={creative_id})`.
 
 ---
 
 ## status
 
-`campaign(action="read", params={campaign_id})` + `orders(action="get")` + `reporting(action="check_delivery_status")`. Show name, GAM status, pacing %, impressions vs. goal, and any active alerts from `reporting(action="check_underdelivery_alerts")`.
+`campaign(action="read", params={campaign_id})` + `orders(action="get")` + `reporting(action="check_delivery_status")` (free). Show name, GAM status, pacing %, impressions vs. goal, and any active alerts from `reporting(action="check_underdelivery_alerts")` (0.25 cr).
 
 ## pause
 
-`campaign(action="pause", params={campaign_id})` — pauses all line items. Requires confirmation token. Provide a resume path: `line_items(action="activate_batch", params={line_item_ids})`.
+`campaign(action="pause", params={job_id})` — pauses all line items of the OrbiAds job. Requires confirmation token. Provide a resume path: `line_items(action="activate_batch", params={job_id})`.
 
 ## rollback
 
-`campaign(action="rollback", params={campaign_id})` — deletes all GAM resources created by the deployment. Requires confirmation token. Surface any SOAP fault verbatim. Do not retry more than twice.
+`campaign(action="rollback", params={line_item_ids: [...], lica_ids: [...], native_style_ids: [...]})` — removes the GAM resources you list, i.e. the ids returned by the deployment. Requires confirmation token. Surface any SOAP fault verbatim. Do not retry more than twice.
 
 ---
 

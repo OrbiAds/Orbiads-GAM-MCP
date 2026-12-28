@@ -20,7 +20,7 @@ def balance(ctx: typer.Context):
         detail = {
             "credits": data.get("balance", 0),
             "plan": data.get("plan", "unknown"),
-            "nextRenewal": data.get("cycleStart", "N/A"),
+            "cycleStart": data.get("cycleStart", "N/A"),
             "overdue": data.get("overdue", False),
         }
         render_detail(detail, ctx.obj)

@@ -1,10 +1,11 @@
 """OrbiAds CLI — Google Ad Manager from the command line."""
 
 import typer
+from typer.core import TyperGroup
 
 from orbiads_cli import __version__
 from orbiads_cli.config import has_token
-from orbiads_cli.output import OutputContext
+from orbiads_cli.output import OutputContext, begin_command
 from orbiads_cli.commands import (
     advertisers,
     auth,
@@ -43,8 +44,35 @@ from orbiads_cli.commands import (
     prebid,                   # Story 70.1
 )
 
+_FORMATS = ("table", "json", "csv")
+_GLOBAL_FLAGS = ("--json", "--yes", "-y", *(f"--output={fmt}" for fmt in _FORMATS))
+
+
+class _RootGroup(TyperGroup):
+    """Accept the global options after the subcommand too (``orbiads orders list --json``)."""
+
+    def parse_args(self, ctx: typer.Context, args: list[str]) -> list[str]:
+        front: list[str] = []
+        rest: list[str] = []
+        pending = iter(args)
+        for arg in pending:
+            if arg == "--":
+                rest += [arg, *pending]
+            elif arg in _GLOBAL_FLAGS:
+                front.append(arg)
+            elif arg == "--output":
+                value = next(pending, None)
+                # `prebid ... --output <file>` is the subcommand's own option.
+                target = front if value in _FORMATS else rest
+                target += [arg] if value is None else [arg, value]
+            else:
+                rest.append(arg)
+        return super().parse_args(ctx, front + rest)
+
+
 app = typer.Typer(
     name="orbiads",
+    cls=_RootGroup,
     help="OrbiAds CLI — Google Ad Manager from the command line",
     no_args_is_help=True,
 )
@@ -64,11 +92,12 @@ def main(
     ),
     json_output: bool = typer.Option(False, "--json", help="Output raw JSON to stdout"),
     output: str = typer.Option(None, "--output", help="Output format: table, json, csv"),
-    yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmations"),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Confirm writes without asking (required outside a terminal)"),
 ):
     """OrbiAds CLI — Google Ad Manager from the command line"""
     # Build OutputContext from global flags and store in context
     ctx.obj = OutputContext.from_flags(json_output, output, yes)
+    begin_command(ctx.obj)
 
     # Auth guard: skip for auth group, help, and version
     if ctx.invoked_subcommand in ("auth", "config"):

@@ -80,11 +80,11 @@ Clone this repo, then run:
 ```bash
 ./install.sh claude          # register OrbiAds for the current project
 ./install.sh claude --global # register globally across all projects
-./install.sh skills          # load all 8 skills for this session
+./install.sh skills          # print the command that loads the skills for this session
 ./install.sh skills --copy   # install skills permanently in ~/.claude/skills/
 ```
 
-The script runs `claude mcp add orbiads --transport http --url https://orbiads.com/mcp` and prints a smoke-check hint.
+The script runs `claude mcp add --transport http orbiads https://orbiads.com/mcp` (with `--scope user` for `--global`), installs the skills and the CLI, and prints a smoke-check hint.
 
 ### Option B — no clone required
 

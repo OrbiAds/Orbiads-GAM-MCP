@@ -9,7 +9,7 @@ import typer
 
 from orbiads_cli.client import CliApiError, get_client
 from orbiads_cli.errors import handle_error
-from orbiads_cli.output import render_detail
+from orbiads_cli.output import confirm, render_detail
 
 app = typer.Typer(help="Manage GAM CreativeWrappers", no_args_is_help=True)
 
@@ -224,6 +224,8 @@ def activate_wrapper(
     wrapper_id: int = typer.Argument(..., min=1, help="CreativeWrapper ID"),
 ):
     """Activate a CreativeWrapper."""
+    if not confirm(f"Activate creative wrapper {wrapper_id} (it is injected in the ads it matches)?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         data = get_client().post(f"/api/gam/creative-wrappers/{wrapper_id}/activate")
         render_detail(data, ctx.obj)
@@ -237,6 +239,8 @@ def deactivate_wrapper(
     wrapper_id: int = typer.Argument(..., min=1, help="CreativeWrapper ID"),
 ):
     """Deactivate a CreativeWrapper."""
+    if not confirm(f"Deactivate creative wrapper {wrapper_id}?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         data = get_client().post(f"/api/gam/creative-wrappers/{wrapper_id}/deactivate")
         render_detail(data, ctx.obj)

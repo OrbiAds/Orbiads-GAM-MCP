@@ -149,6 +149,6 @@ def test_templates_update_puts(authenticated_config, tmp_path):
 def test_templates_delete(authenticated_config):
     client = _mock_client(delete={"ok": True})
     with patch("orbiads_cli.commands.reporting.get_client", return_value=client):
-        result = runner.invoke(app, ["reporting", "templates", "delete", "t1"])
+        result = runner.invoke(app, ["reporting", "templates", "delete", "t1", "--yes"])
     assert result.exit_code == 0
     client.delete.assert_called_once_with("/api/gam/reports/templates/t1")

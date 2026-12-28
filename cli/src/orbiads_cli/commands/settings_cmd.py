@@ -14,7 +14,7 @@ import typer
 
 from orbiads_cli.client import CliApiError, get_client
 from orbiads_cli.errors import handle_error
-from orbiads_cli.output import OutputContext, info, render, render_detail
+from orbiads_cli.output import OutputContext, confirm, info, render, render_detail
 
 app = typer.Typer(help="Manage tenant settings (Story 61.7)", no_args_is_help=True)
 
@@ -94,6 +94,8 @@ def presets_delete(
     preset_id: str = typer.Argument(..., help="Preset ID"),
 ):
     """Delete a preset."""
+    if not confirm(f"Delete preset {preset_id}?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         get_client().delete(f"/api/settings/presets/{preset_id}")
         info(f"Preset {preset_id} deleted.")

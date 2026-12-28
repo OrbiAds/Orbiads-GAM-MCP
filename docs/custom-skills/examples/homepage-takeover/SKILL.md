@@ -97,7 +97,7 @@ Create one sponsorship line item per ad unit group (or one per size if the netwo
 | Step | MCP | CLI |
 |---|---|---|
 | Create line item batch (dry_run first) | `campaign(action="create_line_items_batch", dry_run=true)` then with token | MCP-only (no CLI equivalent for `campaign.create_line_items_batch`) |
-| Or create individually | `line_items(action="create", dry_run=true)` then with token | `orbiads campaigns add-line-items` |
+| Or create individually | `line_items(action="create", dry_run=true)` then with token | MCP-only |
 | Verify targeting setup | `line_items(action="verify")` | `orbiads line-items verify` |
 
 Key payload fields:
@@ -123,7 +123,7 @@ Upload roadblock creatives and associate them with the line items.
 | Step | MCP | CLI |
 |---|---|---|
 | Upload image creative (per size) | `creative_assets(action="create_image")` | `orbiads creatives upload-images` |
-| Associate creative to line item | `creatives(action="associate_creative")` | `orbiads campaigns attach-creatives` |
+| Associate creative to line item | `creatives(action="associate_creative")` | `orbiads licas create` |
 | Scan compliance | `creative_qa(action="scan_creative_compliance")` | `orbiads creative-qa scan-compliance` |
 | Validate SSL | `creative_qa(action="validate_creative_ssl")` | `orbiads creative-qa validate-ssl` |
 
@@ -139,8 +139,8 @@ Execute the campaign pipeline.
 
 | Step | MCP | CLI |
 |---|---|---|
-| Plan deployment | `campaign(action="plan_deployment")` | `orbiads campaigns plan-deployment` |
-| Deploy (dry_run first, then with token) | `campaign(action="deploy", dry_run=true)` then with token | `orbiads campaigns deploy` |
+| Plan deployment | `campaign(action="plan_deployment")` | MCP-only |
+| Deploy (dry_run first, then with token) | `campaign(action="deploy", dry_run=true)` then with token | MCP-only |
 
 **Preview gate:** show the full `ExecutionPlan` from `plan_deployment` (all mutations, credit cost). Get explicit user confirmation before calling `deploy` with the `confirmation_token`.
 

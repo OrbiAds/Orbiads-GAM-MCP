@@ -17,7 +17,7 @@ Write all findings to `audit-billing-<network_code>.md`. Never share a file with
 
 **Current month billing report:**
 
-Call `reporting(action="generate_billing_report", params={month: "<YYYY-MM>"})` (0.5 cr) for the current month. Show impressions billed, eCPM, and revenue breakdown by line item type. If the current month is before the 15th, also pull the previous month for comparison.
+Call `reporting(action="generate_billing_report", params={start_date: "<YYYY-MM-01>", end_date: "<YYYY-MM-DD>"})` (0.5 cr) for the current month. Show impressions billed, eCPM, and revenue breakdown by line item type. If today is before the 15th, tell the user that comparing with the previous month costs another 0.5 cr and pull it only if they agree.
 
 **Budget alerts:**
 
@@ -25,7 +25,7 @@ Call `reporting(action="check_budget_alerts")` (0.25 cr). List every active budg
 
 **Delivery vs. billing reconciliation:**
 
-Cross-reference the billing report with `reporting(action="check_delivery_status")` for campaigns with high revenue. Flag any line item where billed impressions diverge more than 10% from delivered impressions — this can indicate discrepancy claims.
+Cross-reference the billing report with `reporting(action="check_delivery_status", params={job_id})` (free) for OrbiAds campaigns with high revenue. Flag any line item where billed impressions diverge more than 10% from delivered impressions — this can indicate discrepancy claims.
 
 **eCPM anomalies:**
 

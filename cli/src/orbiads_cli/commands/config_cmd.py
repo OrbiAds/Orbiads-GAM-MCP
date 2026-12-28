@@ -35,7 +35,7 @@ def show(ctx: typer.Context):
         "token": _mask_token(cfg.get("token")),
         "refreshToken": _mask_token(cfg.get("refreshToken")),
         "networkCode": cfg.get("networkCode", "not set"),
-        "apiUrl": cfg.get("apiUrl", "not set"),
+        "apiUrl": config.api_url(cfg),
         "defaultOutput": cfg.get("defaultOutput", "not set"),
     }
 
@@ -46,7 +46,6 @@ def show(ctx: typer.Context):
 @app.command("set")
 def set_config(
     ctx: typer.Context,
-    network_code: str = typer.Option(None, "--network-code", help="GAM network code"),
     api_url: str = typer.Option(None, "--api-url", help="Backend API URL"),
     default_output: str = typer.Option(
         None,
@@ -54,7 +53,7 @@ def set_config(
         help=f"Default output format ({', '.join(VALID_OUTPUTS)})",
     ),
 ):
-    """Update configuration fields."""
+    """Update local configuration fields (the GAM network: `orbiads network switch`)."""
     cfg = config.load()
     if cfg is None:
         typer.echo(
@@ -70,8 +69,6 @@ def set_config(
         )
         raise typer.Exit(code=2)
 
-    if network_code is not None:
-        cfg["networkCode"] = network_code
     if api_url is not None:
         cfg["apiUrl"] = api_url
     if default_output is not None:

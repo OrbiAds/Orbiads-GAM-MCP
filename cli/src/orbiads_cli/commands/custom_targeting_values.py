@@ -9,7 +9,7 @@ import typer
 
 from orbiads_cli.client import CliApiError, get_client
 from orbiads_cli.errors import handle_error
-from orbiads_cli.output import render, render_detail
+from orbiads_cli.output import confirm, render, render_detail
 
 app = typer.Typer(help="Manage GAM custom-targeting values (Story 62.5)", no_args_is_help=True)
 
@@ -105,6 +105,8 @@ def values_action(
 ):
     """Perform a bulk action (activate / deactivate / delete) on a set of values."""
     payload = _load_json_payload(file)
+    if not confirm(f"Run action '{payload.get('action')}' on custom targeting value(s): {payload.get('valueIds')}?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         data = get_client().post("/api/gam/custom-targeting-values/action", json=payload)
         render_detail(data, ctx.obj)

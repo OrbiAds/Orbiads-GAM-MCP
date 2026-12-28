@@ -5,7 +5,7 @@ from __future__ import annotations
 import typer
 
 from orbiads_cli.client import CliApiError, get_client
-from orbiads_cli.errors import handle_error
+from orbiads_cli.errors import handle_error, mcp_only
 from orbiads_cli.output import OutputContext, confirm, render, render_detail, success
 
 app = typer.Typer(help="Manage GAM campaigns", no_args_is_help=True)
@@ -94,22 +94,7 @@ def dry_run(
 
 
 def _mcp_only(command: str, mcp_call: str, alternative: str | None = None) -> None:
-    """Fail honestly: this write has no REST route (Story 100.14 PO decision).
-
-    Whole-campaign writes are MCP `campaign` parent + CampaignPipeline only. The CLI
-    cannot reach `/mcp/` either: that endpoint only accepts its own OAuth tokens
-    (FastMCP Google provider), not the CLI's Firebase ID token. Never print a success
-    message here, always exit non-zero.
-    """
-    typer.echo(
-        f"Error: `orbiads campaigns {command}` is not available from the CLI. "
-        "Campaign writes are not exposed over REST; run it from an MCP client "
-        f"(Claude, Cursor, ...) connected to https://orbiads.com/mcp: {mcp_call}.",
-        err=True,
-    )
-    if alternative:
-        typer.echo(f"REST alternative: {alternative}", err=True)
-    raise typer.Exit(code=1)
+    mcp_only(f"campaigns {command}", mcp_call, alternative)
 
 
 @app.command()

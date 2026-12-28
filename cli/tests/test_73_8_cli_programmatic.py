@@ -153,7 +153,7 @@ def test_story_73_8_programmatic_wrappers_call_expected_routes(
         command_args = [file_path if arg == "{file}" else arg for arg in command_args]
 
     with patch("orbiads_cli.commands.programmatic.get_client", return_value=client):
-        result = runner.invoke(app, ["--json", *command_args])
+        result = runner.invoke(app, ["--json", "--yes", *command_args])
 
     assert result.exit_code == 0, result.output
     mocked_method = getattr(client, method)

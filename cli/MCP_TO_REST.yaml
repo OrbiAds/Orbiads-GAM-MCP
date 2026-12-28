@@ -70,7 +70,7 @@ tools:
   initiate_gam_auth: {area: auth, rest: "POST /api/auth/gam/device-code", cli: "auth login"}
   poll_auth_status:  {area: auth, rest: "GET /api/auth/gam/device-token-status", cli: "auth login"}
   select_gam_network: {area: auth, rest: "POST /api/auth/gam/select-network", cli: "network switch"}
-  disconnect_gam:    {area: auth, rest: "DELETE /api/auth/gam/revoke", cli: "auth logout"}
+  disconnect_gam:    {area: auth, rest: "DELETE /api/auth/gam/revoke", cli: "auth disconnect-gam"}
 
   # ── billing (2 + 1 parent) ────────────────────────────────────────
   billing:            {area: billing, rest: "NO-REST", cli: null, exempt: "Story 68.5 parent>child migration batch 2. Legacy billing tools remain FULL through existing REST + CLI mappings during coexistence; symmetric parent REST/CLI is deferred to the Epic 68 migration close-out story."}  # 68.5

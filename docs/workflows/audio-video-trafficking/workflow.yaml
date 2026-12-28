@@ -54,8 +54,8 @@ steps:
     skill: campaigns
     mode: preview_then_write
     notes: >
-      For audio: creative_assets(action="create_audio", params={name, audio_url, duration}).
-      For video (VAST): creative_assets(action="create_vast_redirect", params={vast_url, duration}).
+      For audio: creative_assets(action="create_audio", params={advertiser_id, name, vast_redirect_url, duration_millis}).
+      For video (VAST): creative_assets(action="create_vast_redirect", params={advertiser_id, name, vast_xml_url, duration_ms}).
       For direct video: creative_assets(action="create_video") then poll
       creatives(action="get_video_transcode_status") until COMPLETE.
       Associate via creatives(action="associate_creative").

@@ -4,9 +4,9 @@
 # Usage:
 #   ./install.sh claude          — register MCP in Claude Code (current project)
 #   ./install.sh claude --global — register MCP globally in Claude Code
-#   ./install.sh openai          — print OpenAI MCP config to copy
-#   ./install.sh gemini          — print Gemini extension install steps
-#   ./install.sh cli             — install orbiads-cli from local cli/ directory
+#   ./install.sh openai          — print the Codex MCP config to copy
+#   ./install.sh gemini          — print the Gemini CLI config to copy
+#   ./install.sh cli             — install orbiads-cli and the skills
 #   ./install.sh all             — run all commands
 
 set -euo pipefail
@@ -30,8 +30,9 @@ fail() { echo -e "${RED}❌ $*${RESET}"; exit 1; }
 
 # ── claude ───────────────────────────────────────────────────────────────────
 install_claude() {
-  local scope=""
-  [[ "${2:-}" == "--global" ]] && scope="--scope global"
+  # Claude Code scopes: "local" (this project) or "user" (every project).
+  local scope="local"
+  [[ "${2:-}" == "--global" ]] && scope="user"
 
   echo ""
   echo "Installing OrbiAds MCP for Claude Code..."
@@ -41,14 +42,10 @@ install_claude() {
   fi
 
   # Remove stale entry if it exists, ignore error if not present
-  claude mcp remove "$PLUGIN_NAME" $scope 2>/dev/null || true
+  claude mcp remove --scope "$scope" "$PLUGIN_NAME" 2>/dev/null || true
 
   # Register the MCP server
-  # shellcheck disable=SC2086
-  claude mcp add "$PLUGIN_NAME" \
-    --transport http \
-    --url "$MCP_URL" \
-    $scope
+  claude mcp add --transport http --scope "$scope" "$PLUGIN_NAME" "$MCP_URL"
 
   ok "Claude Code: OrbiAds MCP registered at $MCP_URL"
 
@@ -56,28 +53,20 @@ install_claude() {
   echo ""
   echo "  Smoke check (run inside a Claude Code session):"
   echo "    > Confirm my active GAM tenant and network — read-only, no writes."
-  echo ""
-  echo "  Skills source: $SCRIPT_DIR/claude-plugin/skills/"
-  echo "  Agents source: $SCRIPT_DIR/shared/agents/"
-  echo "  System prompt: $SCRIPT_DIR/claude-plugin/plugin/system-prompt.md"
 }
 
 # ── openai ───────────────────────────────────────────────────────────────────
 install_openai() {
-  local config="$SCRIPT_DIR/openai-codex/mcp/config.remote.json"
-  local agents="$SCRIPT_DIR/openai-codex/AGENTS.md"
-
   echo ""
-  echo "Installing OrbiAds MCP for OpenAI / Codex..."
+  echo "OrbiAds MCP for OpenAI Codex"
   echo ""
-  echo "  1. Add the following to your OpenAI client MCP configuration:"
+  echo "  Add to ~/.codex/config.toml:"
   echo ""
-  cat "$config"
+  echo "    [mcp_servers.$PLUGIN_NAME]"
+  echo "    url = \"$MCP_URL\""
   echo ""
-  echo "  2. Copy AGENTS.md to your workspace root:"
-  echo "     cp \"$agents\" ./AGENTS.md"
-  echo ""
-  ok "OpenAI: config printed above — add to your client settings manually."
+  echo "  Then sign in:  codex mcp login $PLUGIN_NAME"
+  echo "  Optional: copy \"$SCRIPT_DIR/AGENTS.md\" to your workspace root."
   echo ""
   echo "  Smoke check:"
   echo "    > Confirm my active GAM tenant and network — read-only, no writes."
@@ -85,34 +74,34 @@ install_openai() {
 
 # ── gemini ───────────────────────────────────────────────────────────────────
 install_gemini() {
-  local manifest="$SCRIPT_DIR/gemini-extension/extension/manifest.json"
-  local functions="$SCRIPT_DIR/gemini-extension/extension/function-declarations.yaml"
-  local instruction="$SCRIPT_DIR/gemini-extension/extension/system-instruction.md"
-
   echo ""
-  echo "Installing OrbiAds Extension for Gemini..."
+  echo "OrbiAds MCP for Gemini CLI"
   echo ""
-  echo "  Extension assets:"
-  echo "    Manifest    : $manifest"
-  echo "    Functions   : $functions"
-  echo "    Instruction : $instruction"
+  echo "  Add to ~/.gemini/settings.json:"
   echo ""
-  echo "  Load these files into Gemini via:"
-  echo "    - Google AI Studio: Extensions > Upload local extension > select extension/"
-  echo "    - Vertex AI Agent Builder: attach manifest.json as a tool set"
-  echo "    - Direct MCP fallback: point your Gemini client to $MCP_URL"
-  echo ""
-  ok "Gemini: assets ready at $SCRIPT_DIR/gemini-extension/extension/"
+  echo "    { \"mcpServers\": { \"$PLUGIN_NAME\": { \"httpUrl\": \"$MCP_URL\" } } }"
   echo ""
   echo "  Smoke check:"
-  echo "    > Classify this request without executing: 'Check my GAM network status.'"
-  echo "    > Expected: routes to bootstrap skill, no write path."
+  echo "    > Confirm my active GAM tenant and network — read-only, no writes."
 }
 
-# ── skills ───────────────────────────────────────────────────────────────────
+# ── skills ──# ── skills ───────────────────────────────────────────────────────────────────
 # Two modes:
 #   (default)   print the claude --plugin-dir command for this session
-#   --copy      copy SKILL.md files permanently into ~/.claude/skills/
+#   --copy      copy the skills permanently into ~/.claude/skills/
+_copy_skills() {
+  local skills_dir="$HOME/.claude/skills"
+  local count=0 skill_dir target
+  for skill_dir in "$SCRIPT_DIR/skills"/*/; do
+    target="$skills_dir/orbiads-$(basename "$skill_dir")"
+    mkdir -p "$target"
+    # Whole folder: SKILL.md points to references/ (costs, confirmation rules).
+    cp -R "$skill_dir." "$target/"
+    count=$((count + 1))
+  done
+  ok "$count skills installed in $skills_dir"
+}
+
 install_skills() {
   local mode="${2:-}"
 
@@ -124,21 +113,9 @@ install_skills() {
   fi
 
   if [[ "$mode" == "--copy" ]]; then
-    local skills_dir
-    skills_dir="$(eval echo "~/.claude/skills")"
-    mkdir -p "$skills_dir"
-
-    for skill_dir in "$SCRIPT_DIR/skills"/*/; do
-      local skill_name="orbiads-$(basename "$skill_dir")"
-      local target="$skills_dir/$skill_name"
-      mkdir -p "$target"
-      cp "$skill_dir/SKILL.md" "$target/SKILL.md"
-      ok "Installed: /orbiads:$(basename "$skill_dir")  →  $target"
-    done
-
+    _copy_skills
     echo ""
-    echo "  Skills are now permanently available in all Claude Code sessions."
-    echo "  Invoke with:  /orbiads:bootstrap  /orbiads:qa-preview  etc."
+    echo "  Skills are now available in all Claude Code sessions."
   else
     echo ""
     echo "  Start Claude Code with the OrbiAds plugin for this session:"
@@ -154,7 +131,8 @@ install_skills() {
   fi
 
   echo ""
-  echo "  Smoke check:  /orbiads:bootstrap"
+  echo "  Smoke check:"
+  echo "    > Confirm my active GAM tenant and network — read-only, no writes."
 }
 
 # ── cli (pip/pipx install only) ──────────────────────────────────────────────
@@ -225,99 +203,25 @@ _install_cli_binary() {
 # ── cli (full: binary + skills) ──────────────────────────────────────────────
 install_cli() {
   _install_cli_binary
-
-  # Auto-install CLI skills permanently
+  _copy_skills
   echo ""
-  echo "Installing CLI skills..."
-  local skills_dir
-  skills_dir="$(eval echo "~/.claude/skills")"
-  mkdir -p "$skills_dir"
-
-  local count=0
-  for skill_dir in "$SCRIPT_DIR/skills"/cli-*/; do
-    [[ ! -d "$skill_dir" ]] && continue
-    local skill_base
-    skill_base="$(basename "$skill_dir")"
-    local skill_name="orbiads-${skill_base}"
-    local target="$skills_dir/$skill_name"
-    mkdir -p "$target"
-    cp "$skill_dir/SKILL.md" "$target/SKILL.md"
-    count=$((count + 1))
-  done
-  ok "$count CLI skills installed in $skills_dir"
-  echo ""
-
   echo "  Ready to go:"
   echo "    1. orbiads auth login       — authenticate with Google"
   echo "    2. orbiads network info     — verify your GAM connection"
   echo "    3. orbiads --help           — see all commands"
   echo ""
-  echo "  CLI skills available in Claude Code:"
-  for skill_dir in "$SCRIPT_DIR/skills"/cli-*/; do
-    [[ ! -d "$skill_dir" ]] && continue
-    echo "    /orbiads:$(basename "$skill_dir")"
-  done
-  echo ""
 }
 
-# ── claude (MCP + MCP skills + CLI + CLI skills) ─────────────────────────────
+# ── claude (MCP + skills + CLI) ──────────────────────────────────────────────
 install_claude_full() {
-  local scope=""
-  [[ "${2:-}" == "--global" ]] && scope="--global"
-
-  # 1. Register MCP server
   install_claude "$@"
-
-  # 2. Install MCP skills permanently
-  echo ""
-  echo "Installing MCP skills..."
-  local skills_dir
-  skills_dir="$(eval echo "~/.claude/skills")"
-  mkdir -p "$skills_dir"
-
-  local count=0
-  for skill_dir in "$SCRIPT_DIR/skills"/*/; do
-    [[ ! -d "$skill_dir" ]] && continue
-    [[ "$(basename "$skill_dir")" == cli-* ]] && continue  # skip CLI skills
-    local skill_name="orbiads-$(basename "$skill_dir")"
-    local target="$skills_dir/$skill_name"
-    mkdir -p "$target"
-    cp "$skill_dir/SKILL.md" "$target/SKILL.md"
-    count=$((count + 1))
-  done
-  ok "$count MCP skills installed in $skills_dir"
-
-  # 3. Install CLI binary + CLI skills
+  _copy_skills
   _install_cli_binary
-
-  echo ""
-  echo "Installing CLI skills..."
-  local cli_count=0
-  for skill_dir in "$SCRIPT_DIR/skills"/cli-*/; do
-    [[ ! -d "$skill_dir" ]] && continue
-    local skill_name="orbiads-$(basename "$skill_dir")"
-    local target="$skills_dir/$skill_name"
-    mkdir -p "$target"
-    cp "$skill_dir/SKILL.md" "$target/SKILL.md"
-    cli_count=$((cli_count + 1))
-  done
-  ok "$cli_count CLI skills installed in $skills_dir"
 
   echo ""
   echo "  ━━━ Installation complete ━━━"
   echo "  MCP server : registered at $MCP_URL"
-  echo "  MCP skills : $count skills (guided AI workflows)"
-  echo "  CLI binary : orbiads $(orbiads --version 2>/dev/null || echo '1.0.x')"
-  echo "  CLI skills : $cli_count skills (lightweight bash commands)"
-  echo ""
-  echo "  All skills available in Claude Code:"
-  for skill_dir in "$SCRIPT_DIR/skills"/*/; do
-    [[ ! -d "$skill_dir" ]] && continue
-    echo "    /orbiads:$(basename "$skill_dir")"
-  done
-  echo ""
-  echo "  Smoke check:"
-  echo "    > Confirm my active GAM tenant and network — read-only, no writes."
+  echo "  CLI binary : $(orbiads --version 2>/dev/null || echo 'installed, not on PATH yet')"
   echo ""
 }
 
@@ -343,10 +247,10 @@ case "${1:-}" in
     echo ""
     echo "  Commands:"
     echo "    claude              full setup: MCP + skills + CLI (recommended)"
-    echo "    claude --global     same, registered globally across all projects"
-    echo "    cli                 install CLI binary + CLI skills"
-    echo "    openai              print OpenAI MCP config"
-    echo "    gemini              print Gemini extension install steps"
+    echo "    claude --global     same, registered for all projects"
+    echo "    cli                 install CLI binary + skills"
+    echo "    openai              print the Codex MCP config"
+    echo "    gemini              print the Gemini CLI config"
     echo "    skills              print the claude --plugin-dir command (session)"
     echo "    skills --copy       copy skills permanently into ~/.claude/skills/"
     echo "    all                 claude + openai + gemini"

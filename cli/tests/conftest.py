@@ -7,6 +7,18 @@ from typer.testing import CliRunner
 
 from orbiads_cli import config as config_mod
 from orbiads_cli import client as client_mod
+from orbiads_cli import output as output_mod
+
+
+@pytest.fixture(autouse=True)
+def _isolated_config(tmp_path_factory, monkeypatch):
+    """Never read the developer's real ``~/.orbiads``: a fake signed-in config by default."""
+    home = tmp_path_factory.mktemp("orbiads-home")
+    monkeypatch.setattr(config_mod, "CONFIG_DIR", home)
+    monkeypatch.setattr(config_mod, "CONFIG_FILE", home / "config.json")
+    monkeypatch.delenv("ORBIADS_API_URL", raising=False)
+    config_mod.save({"apiUrl": "https://test.example.com", "token": "t", "refreshToken": "r"})
+    output_mod.begin_command(None)
 
 
 @pytest.fixture

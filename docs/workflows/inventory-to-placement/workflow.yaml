@@ -44,7 +44,7 @@ steps:
       Call targeting(action="list_custom_targeting_keys") and
       targeting(action="get_custom_targeting_values") for taxonomy.
       Perform device/geo/language lookups as needed.
-      For Native/Fluid: call targeting(action="validate_fluid", params={ad_unit_id}).
+      For Native/Fluid: call targeting(action="validate_fluid", params={ad_unit_ids: [...]}).
       Any placement or targeting write requires dry_run preview + confirmation_token.
 
   - id: validate-supply

@@ -75,7 +75,7 @@ def _with_confirmation_instruction(data: Any) -> Any:
         return {
             **data,
             "confirmationInstruction": (
-                f"To confirm, re-run with --confirmation-token={token}"
+                f"To confirm, re-run with --confirmation-token={token} --no-dry-run --yes"
             ),
         }
     return data
@@ -135,7 +135,7 @@ def _line_item_payload(
     priority: int,
     advertiser_id: int | None,
     order_id: int | None,
-    currency: str,
+    currency: str | None,
     dry_run: bool,
     confirmation_token: str | None,
     on_conflict: str = "skip",
@@ -144,7 +144,7 @@ def _line_item_payload(
     if granularity == "custom" and not parsed_custom_buckets:
         typer.echo("Error: --custom-buckets is required when --granularity=custom", err=True)
         raise typer.Exit(code=2)
-    return {
+    body = {
         "action": action,
         "adUnitCode": ad_unit_code,
         "granularity": granularity,
@@ -155,11 +155,13 @@ def _line_item_payload(
         "priority": priority,
         "advertiserId": advertiser_id,
         "orderId": order_id,
-        "currency": currency,
         "dryRun": dry_run,
         "confirmationToken": confirmation_token,
         "onConflict": on_conflict,
     }
+    if currency is not None:
+        body["currency"] = currency
+    return body
 
 
 @app.command("generate-line-items")
@@ -174,7 +176,9 @@ def generate_line_items(
     priority: int = typer.Option(12, "--priority", min=1, max=16),
     advertiser_id: int | None = typer.Option(None, "--advertiser-id"),
     order_id: int | None = typer.Option(None, "--order-id"),
-    currency: str = typer.Option("EUR", "--currency"),
+    currency: str | None = typer.Option(
+        None, "--currency", help="EUR, USD or GBP (default: the currency of the network)"
+    ),
     dry_run: bool = typer.Option(False, "--dry-run/--no-dry-run"),
     confirmation_token: str | None = typer.Option(None, "--confirmation-token"),
     fmt: str = typer.Option("json", "--format"),
@@ -244,7 +248,9 @@ def preview(
     priority: int = typer.Option(12, "--priority", min=1, max=16),
     advertiser_id: int | None = typer.Option(None, "--advertiser-id"),
     order_id: int | None = typer.Option(None, "--order-id"),
-    currency: str = typer.Option("EUR", "--currency"),
+    currency: str | None = typer.Option(
+        None, "--currency", help="EUR, USD or GBP (default: the currency of the network)"
+    ),
     dry_run: bool = typer.Option(True, "--dry-run/--no-dry-run"),
     confirmation_token: str | None = typer.Option(None, "--confirmation-token"),
     on_conflict: str = typer.Option("skip", "--on-conflict"),

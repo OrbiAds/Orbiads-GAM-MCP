@@ -23,7 +23,8 @@ Exit code semantics
 Code   HTTP origin    stderr message
 =====  =============  ==========================================
 0      2xx            *(none -- data goes to stdout)*
-1      400/500/other  ``Error: {message}``
+1      400/500/other  ``Error: {message}`` (also a 2xx whose envelope carries an ``error``,
+                      and a network failure)
 2      *(client)*     *(Typer auto-generates usage)*
 3      404            ``Not found: {message}`` (server code) or ``Not found: {resource}``
 4      401/403        token problem (``AUTH_REQUIRED`` / ``TOKEN_EXPIRED`` / ``TOKEN_REVOKED``,
@@ -32,6 +33,8 @@ Code   HTTP origin    stderr message
                       ``MCM_NOT_ENABLED``…): ``Permission denied ({code}): {message}``
 5      409            ``Conflict: {message}``
 6      412 (credits)  ``Insufficient credits. Balance: X, required: Y``
+7      *(client)*     ``Confirmation required: ...`` (write without ``--yes`` and without a
+                      terminal; nothing was executed)
 =====  =============  ==========================================
 """
 
@@ -60,6 +63,24 @@ def handle_error(err: CliApiError) -> None:  # noqa: C901
     msg = _format_message(err)
     typer.echo(msg, err=True)
     raise typer.Exit(code=err.exit_code)
+
+
+def mcp_only(command: str, mcp_call: str, alternative: str | None = None) -> None:
+    """Fail honestly: this write has no REST route (Story 100.14 PO decision).
+
+    Campaign writes and targeting updates exist only on the MCP server, which the CLI cannot
+    reach: ``/mcp/`` accepts its own OAuth tokens (FastMCP Google provider), not the CLI's
+    Firebase ID token. Never print a success message here, always exit non-zero.
+    """
+    typer.echo(
+        f"Error: `orbiads {command}` is not available from the CLI. "
+        "This write is not exposed over REST; run it from an MCP client "
+        f"(Claude, Cursor, ...) connected to https://orbiads.com/mcp: {mcp_call}.",
+        err=True,
+    )
+    if alternative:
+        typer.echo(f"REST alternative: {alternative}", err=True)
+    raise typer.Exit(code=1)
 
 
 # ---------------------------------------------------------------------------

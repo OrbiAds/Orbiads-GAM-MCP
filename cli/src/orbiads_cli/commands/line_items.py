@@ -7,7 +7,7 @@ Maps the 8 REST-ONLY line-item MCP tools onto thin CLI commands:
   - update_line_item          -> POST /api/gam/jobs/{job_id}/line-items/{li}/update
   - duplicate_line_item       -> POST /api/gam/line-items/{li}/duplicate
   - verify_line_item_setup    -> GET  /api/gam/jobs/{job_id}/verify
-  - update_line_item_targeting -> PATCH /api/campaigns/{id}/line-items/{li}/targeting
+  - update_line_item_targeting -> MCP-only since Story 100.14 (the command says so)
 
 The MCP tools `get_line_item`, `list_line_items_by_order`, `approve_line_item`,
 `create_adexchange_line_item`, `create_open_bidding_line_item`,
@@ -24,7 +24,7 @@ from typing import Optional
 import typer
 
 from orbiads_cli.client import CliApiError, get_client
-from orbiads_cli.errors import handle_error
+from orbiads_cli.errors import handle_error, mcp_only
 from orbiads_cli.guarded import run_guarded_post
 from orbiads_cli.output import OutputContext, confirm, render_detail, success
 
@@ -246,19 +246,10 @@ def update_targeting(
     ctx: typer.Context,
     campaign_id: str = typer.Argument(..., help="Campaign ID"),
     line_item_id: str = typer.Argument(..., help="Line Item ID"),
-    file: str = typer.Option(..., "--file", "-f", help="JSON file with the targeting patch"),
+    file: str = typer.Option(None, "--file", "-f", hidden=True),
 ):
-    """Patch the targeting of a line item under a campaign."""
-    out: OutputContext = ctx.obj
-    payload = _load_json_payload(file)
-    try:
-        data = get_client().patch(
-            f"/api/campaigns/{campaign_id}/line-items/{line_item_id}/targeting",
-            json=payload,
-        )
-        render_detail(data, out)
-    except CliApiError as e:
-        handle_error(e)
+    """Not available from the CLI (MCP-only): line_items(action="update_targeting")."""
+    mcp_only("line-items update-targeting", 'line_items(action="update_targeting", ...)')
 
 
 # === Story 62.3 — get / approve / list-by-order / private-deals ============
@@ -310,7 +301,7 @@ def list_by_order(
             params={"limit": limit, "offset": offset},
         )
         if isinstance(data, dict):
-            items = data.get("lineItems", data.get("results", []))
+            items = data.get("items", [])
         else:
             items = data if isinstance(data, list) else []
         render(_with_type_column(items), ["id", "name", "status", "type"], ctx.obj)
@@ -380,7 +371,7 @@ def private_deals(
             "/api/gam/private-deals", params={"limit": limit, "offset": offset}
         )
         if isinstance(data, dict):
-            items = data.get("deals", data.get("proposals", data.get("results", [])))
+            items = data.get("rows", [])
         else:
             items = data if isinstance(data, list) else []
         render(items, ["id", "name", "status", "advertiserId"], ctx.obj)

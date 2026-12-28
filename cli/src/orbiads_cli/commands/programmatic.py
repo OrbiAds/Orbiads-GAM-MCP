@@ -50,6 +50,20 @@ _PROPOSAL_LIST_COLUMNS = [
 _PLI_LIST_COLUMNS = ["id", "proposalId", "name", "reservationStatus", "isArchived"]
 
 
+# Credits charged by the server (backend ``CREDIT_COSTS``; checked by test_cli_route_contract).
+_COSTS = {
+    "create_pmp_deal": 5,
+    "update_pmp_deal": 2,
+    "create_private_auction": 1,
+    "update_private_auction": 1,
+}
+
+
+def _label(payload: dict) -> str:
+    """Short description of a deal / auction body for the confirmation prompt."""
+    return str(payload.get("displayName") or ", ".join(f"{k}={v}" for k, v in payload.items()))
+
+
 def _load_json_payload(path: str) -> dict:
     import json as _json
     import os
@@ -134,6 +148,8 @@ def deals_create(
 ):
     """Create a PMP deal."""
     payload = _load_json_payload(file)
+    if not confirm(f"Create the PMP deal '{_label(payload)}' in GAM ({_COSTS['create_pmp_deal']} credits)?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         data = get_client().post("/api/gam/pmp-deals", json=payload)
         render_detail(data, ctx.obj)
@@ -149,6 +165,8 @@ def deals_update(
 ):
     """Update a PMP deal."""
     payload = _load_json_payload(file)
+    if not confirm(f"Update PMP deal {deal_id}: {_label(payload)} ({_COSTS['update_pmp_deal']} credits)?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         data = get_client().patch(f"/api/gam/pmp-deals/{deal_id}", json=payload)
         render_detail(data, ctx.obj)
@@ -199,6 +217,8 @@ def auctions_create(
 ):
     """Create a private auction."""
     payload = _load_json_payload(file)
+    if not confirm(f"Create the private auction '{_label(payload)}' in GAM ({_COSTS['create_private_auction']} credit)?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         data = get_client().post("/api/gam/private-auctions", json=payload)
         render_detail(data, ctx.obj)
@@ -214,6 +234,8 @@ def auctions_update(
 ):
     """Update a private auction."""
     payload = _load_json_payload(file)
+    if not confirm(f"Update private auction {auction_id}: {_label(payload)} ({_COSTS['update_private_auction']} credit)?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         data = get_client().patch(
             f"/api/gam/private-auctions/{auction_id}", json=payload

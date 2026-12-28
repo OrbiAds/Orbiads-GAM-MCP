@@ -17,13 +17,15 @@ Write all findings to `audit-security-<network_code>.md`. Never share a file wit
 
 **Standards baseline:**
 
-Call `audit_skill(action="standards_baseline", params={framework})` where `framework` is one of the **exact** identifiers (any other value → `VALIDATION_ERROR`): `orbiads_baseline` (default, 12 checks), `iso27001_adops` (8 controls), `nist_csf_subset` (8 controls). This runs the full checklist for the selected standard and returns a structured markdown report with pass/fail per control.
+Call `audit_skill(action="standards_baseline", params={framework})` (5 cr for `orbiads_baseline`, 4 cr for the two others) where `framework` is one of the **exact** identifiers (any other value → `VALIDATION_ERROR`): `orbiads_baseline` (default, 12 checks), `iso27001_adops` (8 controls), `nist_csf_subset` (8 controls). This runs the full checklist for the selected standard and returns a structured markdown report with pass/fail per control.
 
 > `iab_anti_tampering` is declared in the enum but returns `NOT_IMPLEMENTED` (advertiser-side, inapplicable to a publisher-side GAM audit). Do not use it.
 
-**MCP surface coverage:**
+**Creative wrapper coverage:**
 
-Call `audit_skill(action="wrapper_coverage")` to verify that all MCP parent tools have been exercised and that deprecated wrappers are not being used in active integrations.
+Call `audit_skill(action="wrapper_coverage")` (1 cr). It compares the GAM **CreativeWrappers** of the network (the code added around served creatives, e.g. ad verification tags) with a policy: the OrbiAds default one, or the YAML passed in `policy_yaml`. List the labels or creatives the policy requires to be wrapped and that are not.
+
+Both calls are paid. Unless the caller tells you the user already accepted the cost, stop and ask before running them.
 
 ## Scoring
 
@@ -47,7 +49,7 @@ Framework: <orbiads_baseline|iso27001_adops|nist_csf_subset>
 🟡 WARNING items
 🟢 Passing controls
 
-### MCP Surface Coverage
+### Creative Wrapper Coverage
 (Output from audit_skill(wrapper_coverage))
 
 ### Quick Wins

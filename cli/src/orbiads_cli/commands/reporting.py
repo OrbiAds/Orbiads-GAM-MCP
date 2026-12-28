@@ -8,7 +8,9 @@ import typer
 
 from orbiads_cli.client import CliApiError, get_client
 from orbiads_cli.errors import handle_error
+from orbiads_cli.guarded import run_guarded_post
 from orbiads_cli.output import OutputContext, confirm, info, render, render_detail
+from orbiads_cli.write_policy import REPORTING_SKILL_TWO_STEP
 
 app = typer.Typer(help="Run and export reports", no_args_is_help=True)
 
@@ -161,6 +163,8 @@ def templates_delete(
     template_id: str = typer.Argument(..., help="Template ID"),
 ):
     """Delete a report template."""
+    if not confirm(f"Delete report template {template_id}?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         get_client().delete(f"/api/gam/reports/templates/{template_id}")
         info(f"Template {template_id} deleted.")
@@ -570,35 +574,31 @@ def export(
     report_id: str = typer.Option(..., "--report-id", help="GAM report ID"),
     fmt: str = typer.Option("csv", "--format", help="Export format: csv, json"),
 ):
-    """Export a report result to stdout (pipeable)."""
+    """Run a saved GAM report and print its rows, when the server returns them.
+
+    The current server only starts the run and answers with an operation name: the command
+    then fails (exit code 1) instead of writing an empty file. For rows, use `reporting run`
+    or `reporting export-csv` with the same dimensions and metrics.
+    """
     try:
-        client = get_client()
-
-        # Run the GAM report and retrieve results
-        data = client.post(f"/api/gam/reports/gam-reports/{report_id}/run")
-
+        data = get_client().post(f"/api/gam/reports/gam-reports/{report_id}/run")
+        rows = data.get("rows") if isinstance(data, dict) else data
+        if not isinstance(rows, list):
+            operation = data.get("operationName") if isinstance(data, dict) else None
+            raise CliApiError(
+                1,
+                f"GAM started report {report_id} (operation: {operation or 'unknown'}) but the "
+                "server returned no rows, so nothing was exported. Open the report in Ad "
+                "Manager, or use `orbiads reporting run` / `reporting export-csv`.",
+                "REPORT_ROWS_UNAVAILABLE",
+            )
         if fmt == "json":
             print(json.dumps(data, indent=2, default=str))
-        else:
-            # CSV output: headers + rows
-            import csv
-
-            if isinstance(data, dict):
-                rows = data.get("rows", [])
-                headers = data.get("headers", [])
-                if not headers and rows:
-                    headers = list(rows[0].keys())
-            elif isinstance(data, list):
-                rows = data
-                headers = list(rows[0].keys()) if rows else []
-            else:
-                rows = []
-                headers = []
-
-            writer = csv.DictWriter(sys.stdout, fieldnames=headers, extrasaction="ignore")
-            writer.writeheader()
-            for row in rows:
-                writer.writerow({h: row.get(h, "") for h in headers})
+            return
+        headers = (data.get("headers") if isinstance(data, dict) else None) or (
+            list(rows[0]) if rows else []
+        )
+        render(rows, headers, OutputContext(format="csv"))
     except CliApiError as e:
         handle_error(e)
 
@@ -736,13 +736,11 @@ def export_csv(
     """
     payload = _load_json_payload(file)
     try:
-        # The CSV body is streamed; render_detail handles dict but for the CSV
-        # body we just dump it to stdout via client.post returning bytes/str.
         data = get_client().post(
             f"/api/gam/reports/{execution_id}/export.csv", json=payload
         )
-        if isinstance(data, (str, bytes)):
-            sys.stdout.write(data if isinstance(data, str) else data.decode("utf-8"))
+        if isinstance(data, str):  # text/csv body
+            sys.stdout.write(data)
         else:
             render_detail(data, ctx.obj)
     except CliApiError as e:
@@ -755,6 +753,8 @@ def gam_reports_delete(
     gam_report_id: str = typer.Argument(..., help="GAM report ID"),
 ):
     """Delete a saved GAM report."""
+    if not confirm(f"Delete GAM report {gam_report_id} from Ad Manager?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         get_client().delete(f"/api/gam/reports/gam-reports/{gam_report_id}")
         info(f"GAM report {gam_report_id} deleted.")
@@ -779,9 +779,8 @@ def billing_report(
     payload = _load_json_payload(file)
     try:
         data = get_client().post("/api/gam/reports/billing", json=payload)
-        # CSV streaming returns a str/bytes body; JSON returns a dict.
-        if isinstance(data, (str, bytes)):
-            sys.stdout.write(data if isinstance(data, str) else data.decode("utf-8"))
+        if isinstance(data, str):  # text/csv body
+            sys.stdout.write(data)
         else:
             render_detail(data, ctx.obj)
     except CliApiError as e:
@@ -854,6 +853,9 @@ def skill(
     server validates `params` via a Pydantic discriminated union (one schema
     per action) and routes to the right service method.
 
+    schedule_from_template and create_alert first show a preview, ask for
+    confirmation (`--yes` outside a terminal), then run with the token.
+
     Examples :
 
       orbiads reporting skill --action cancel_run \\
@@ -873,10 +875,28 @@ def skill(
             info(f"Invalid JSON in --params-json: {exc}")
             raise typer.Exit(code=2)
     try:
-        data = get_client().post(
-            "/api/gam/reporting/skill",
-            json={"action": action, "params": payload},
+        client = get_client()
+
+        def send(params: dict):
+            return client.post("/api/gam/reporting/skill", json={"action": action, "params": params})
+
+        # A payload that already says dryRun=true or carries a token is one step of the flow.
+        manual = isinstance(payload, dict) and (
+            payload.get("dryRun", payload.get("dry_run")) is True
+            or payload.get("confirmationToken")
+            or payload.get("confirmation_token")
         )
+        if action in REPORTING_SKILL_TWO_STEP and isinstance(payload, dict) and not manual:
+            data = run_guarded_post(
+                send,
+                {k: v for k, v in payload.items() if k not in ("dryRun", "dry_run")},
+                ctx=ctx.obj,
+                prompt=f"Run {action}?",
+                confirm_fn=confirm,
+                two_step=True,
+            )
+        else:
+            data = send(payload)
         render_detail(data, ctx.obj)
     except CliApiError as e:
         handle_error(e)

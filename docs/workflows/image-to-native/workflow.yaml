@@ -33,7 +33,7 @@ steps:
     mode: read
     notes: >
       Call targeting(action="list_ad_units") to enumerate target ad units.
-      Call targeting(action="validate_fluid", params={ad_unit_id}) for each unit
+      Call targeting(action="validate_fluid", params={ad_unit_ids: [...]}) for each unit
       targeted by the Native delivery to confirm Fluid compatibility.
       Call placements(action="list_placements") for placement context.
 

@@ -112,14 +112,14 @@ blueprint push, gam_admin batch_create), follow the **preview→confirm→execut
 
 **Hard rules** (never bypass):
 
-- ❌ Never call `action="deploy"` (or any write) without a `confirmation_token` ≤ 5 min old.
+- ❌ Never call `action="deploy"` (or any guarded write) without a `confirmation_token` ≤ 5 min old. Writes without a preview (most `deals` writes, `gam_admin`, `upload_from_url`) execute immediately: full recap, cost and explicit agreement first.
 - ❌ Never call `deals(action="adcp_create")` without a dry-run preview and matching `confirmation_token`.
 - ❌ Never retry a failed write more than 2 times in a row. GAM SOAP is not idempotent — surface the error.
-- ❌ Never bypass `billing_guard`. Reads are free (except report runs and exports, 0.5 credit); writes cost credits.
+- ❌ Never bypass `billing_guard`. Most reads are free; report runs and exports, alerts, tracking audits and `audit_skill` checks cost credits — check `references/actions.md` before calling.
 - ❌ Never invent a `tenantId` / `networkCode`. Always derive from `auth` tools.
 - ❌ Never propose reporting actions on your test network (REST Reports API doesn't work there).
-- ❌ These rules apply identically on the MCP and CLI surfaces — a CLI write (`orbiads ... create/deploy`) needs the same preview + explicit user confirmation as an MCP write.
-- ✅ Reads are always OK without confirmation. Use them to ground recommendations.
+- ❌ These rules apply identically on the MCP and CLI surfaces — a CLI write (`orbiads ... create/deploy`) needs the same preview + explicit user confirmation as an MCP write. Run by an agent, it also needs `--yes`; without it the CLI sends nothing and exits with code 7. Add `--yes` only after the user agreed.
+- ✅ Free reads are always OK without confirmation. Use them to ground recommendations.
 
 ---
 

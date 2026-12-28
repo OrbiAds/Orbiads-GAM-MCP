@@ -4,19 +4,13 @@ Google Ad Manager from the command line. Deploy campaigns, check inventory, run 
 
 ---
 
-## Version Status
+## Version
 
-- PyPI stable: `orbiads-cli 1.0.1`
-- Source tree: `orbiads-cli 1.1.0` (unreleased)
+`orbiads --version` prints the installed version. The latest published version is on
+[PyPI](https://pypi.org/project/orbiads-cli/).
 
-`1.1.0` is a real CLI change, not just a version bump: the source tree still
-ships a default Firebase Web API key (`DEFAULT_FIREBASE_API_KEY` in `config.py`)
-for refresh-token exchange out of the box, while also accepting an override via
-`ORBIADS_FIREBASE_KEY`. The key is a **Firebase Web API key** — a public
-client-side credential by design, already served in the browser bundle. It is
-protected by HTTP referrer restrictions on the GCP side (only `orbiads.com/*`
-and localhost are allowed). Do not publish `1.1.0` to PyPI until the CLI release
-gate is green.
+**2.0.0 — breaking change:** outside a terminal, every write now needs `--yes`; without it the
+command writes nothing and exits with code 7. See [Writes](#writes---yes-and-exit-codes).
 
 ---
 
@@ -37,8 +31,6 @@ Verify:
 
 ```bash
 orbiads --version
-# PyPI install: orbiads 1.0.1
-# Local source install: orbiads 1.1.0
 ```
 
 > **`command not found`?** See [Troubleshooting](#troubleshooting) below.
@@ -55,7 +47,7 @@ A code and URL are displayed. Open the URL, enter the code, authorize with Googl
 
 ```bash
 orbiads auth status
-# Authenticated as user@gmail.com (network: 12345678)
+# Authenticated as user@example.com (network: 12345678)
 ```
 
 ---
@@ -69,11 +61,12 @@ orbiads network info
 # List campaigns
 orbiads campaigns list
 
-# Get JSON output (for scripts)
+# Get JSON output (default outside a terminal)
 orbiads campaigns list --json
 
 # Run a delivery report
-orbiads reporting run --template 12345 --json
+orbiads reporting run --dimensions DATE,ORDER_NAME --metrics AD_SERVER_IMPRESSIONS,AD_SERVER_CLICKS \
+  --start 2026-01-01 --end 2026-01-31 --json
 
 # Check inventory before trafficking
 orbiads inventory ad-units
@@ -88,25 +81,57 @@ orbiads billing balance
 
 | Group | Commands | Description |
 |-------|----------|-------------|
-| `auth` | `login`, `logout`, `status` | Google OAuth Device Flow |
+| `auth` | `login`, `logout`, `status`, `disconnect-gam` | Sign in; `disconnect-gam` revokes the access OrbiAds holds to your GAM account |
 | `network` | `info`, `list`, `switch` | GAM network context |
-| `campaigns` | `list`, `get`, `deploy`, `pause`, `archive` | Campaign management |
+| `campaigns` | `list`, `get`, `dry-run` | Campaign reading and simulation (to deploy: MCP server or web app; `deploy --job-id` for a job prepared in the web app) |
 | `orders` | `list`, `get`, `create` | Order management |
 | `creatives` | `list`, `get`, `upload` | Creative management |
 | `advertisers` | `list`, `get`, `create` | Advertiser management |
-| `inventory` | `ad-units`, `placements`, `targeting-keys` | Inventory browsing |
+| `inventory` | `ad-units`, `placements`, `keys` | Inventory browsing |
 | `reporting` | `run`, `templates` | Reports and exports |
-| `billing` | `balance`, `usage` | Credit balance and history |
-| `config` | `list`, `set`, `get` | CLI configuration |
+| `billing` | `balance`, `transactions` | Credit balance and history |
+| `config` | `show`, `set` | CLI configuration |
+
+The table shows the main commands; `orbiads --help` and `orbiads <group> --help` list them all.
 
 ### Global Flags
+
+They are accepted anywhere on the line, before or after the command.
 
 | Flag | Description |
 |------|-------------|
 | `--json` | Raw JSON output (for piping to `jq`, scripts) |
 | `--output table\|json\|csv` | Output format |
-| `--yes`, `-y` | Skip confirmation prompts |
+| `--yes`, `-y` | Confirm a write without a question (required outside a terminal) |
 | `--version` | Show CLI version |
+
+### Writes, `--yes` and exit codes
+
+Every command that changes something asks for confirmation. In a terminal it asks a
+question. Outside a terminal (script, CI, pipe, AI agent) it cannot ask: without `--yes`
+it writes nothing, says so on stderr and exits with code **7**.
+
+```bash
+orbiads orders archive 123          # terminal: asks; script: refused, exit code 7
+orbiads orders archive 123 --yes    # runs without a question
+```
+
+Commands with a server preview print that preview before asking or refusing, so you can
+review it first and re-run with `--yes`. Do not add `--yes` to a command nobody has reviewed.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success (or the user answered "no" in a terminal) |
+| 1 | Error (server, network, action not available from the CLI) |
+| 2 | Wrong usage |
+| 3 | Not found |
+| 4 | Not signed in, or permission denied |
+| 5 | Conflict |
+| 6 | Not enough credits |
+| 7 | Write refused: confirmation needed, add `--yes` |
+
+If the connection drops during a write, the CLI says that the outcome is unknown: check in
+Google Ad Manager before running the command again.
 
 ---
 
@@ -116,15 +141,15 @@ OrbiAds has 3 integration layers that complement each other:
 
 ```
 ┌─────────────────────────────────────────────────┐
-│  Skills (8 guided workflows)                    │
-│  /orbiads:bootstrap  /orbiads:qa-preview  ...   │
+│  Skills (orchestrator + 6 domains)              │
+│  /orbiads:orbiads  /adops-campaign  ...         │
 │  → Load in Claude Code, ChatGPT, Gemini         │
 ├─────────────────────────────────────────────────┤
-│  MCP Server (168 tools)                         │
+│  MCP Server                                     │
 │  https://orbiads.com/mcp                        │
 │  → AI agents call tools via MCP protocol        │
 ├─────────────────────────────────────────────────┤
-│  CLI (10 command groups)                        │
+│  CLI                                            │
 │  orbiads campaigns list --json                  │
 │  → Terminal, scripts, CI/CD, automation          │
 └─────────────────────────────────────────────────┘
@@ -135,8 +160,8 @@ OrbiAds has 3 integration layers that complement each other:
 | Use case | Best tool |
 |----------|-----------|
 | Explore GAM interactively with AI | **MCP** (via Claude/ChatGPT) |
-| Guided campaign deployment | **Skills** (`/orbiads:deploy-reporting`) |
-| Scripted automation, CI/CD | **CLI** (`orbiads deploy --json`) |
+| Guided campaign deployment | **Skills** (`/adops-campaign`) |
+| Scripted automation, CI/CD | **CLI** (`orbiads campaigns list --json`) |
 | Quick checks from terminal | **CLI** (`orbiads network info`) |
 | Complex multi-step workflows | **Skills** + MCP combined |
 
@@ -151,8 +176,8 @@ Claude Code can call the CLI directly:
 Or use it as a data source for Skills:
 
 ```
-> /orbiads:qa-preview
-> Use `orbiads reporting run --template 789` to check delivery
+> /adops-report
+> Use `orbiads reporting templates run <template-id>` to check delivery
 ```
 
 ---
@@ -162,22 +187,20 @@ Or use it as a data source for Skills:
 Settings are stored in `~/.orbiads/config.json`:
 
 ```bash
-orbiads config set output json       # default output format
-orbiads config set network_id 12345  # default GAM network
-orbiads config list                  # show all settings
+orbiads config show                        # show all settings
+orbiads config set --default-output json   # default output format (table, json, csv)
+orbiads network switch --network-code 12345 --yes   # change the active GAM network
 ```
 
-For source builds at `1.1.0` and later, token refresh also requires:
+The active network is stored on the OrbiAds server, not in the local file: `network switch`
+is the only command that changes it, and it applies to every tool connected to your account.
 
-```bash
-export ORBIADS_FIREBASE_KEY="<firebase-web-api-key>"
-```
+Environment variables:
 
-Windows PowerShell:
-
-```powershell
-$env:ORBIADS_FIREBASE_KEY="<firebase-web-api-key>"
-```
+| Variable | Effect |
+|---|---|
+| `ORBIADS_API_URL` | Backend URL for this run; wins over the saved one |
+| `ORBIADS_FIREBASE_KEY` | Replaces the built-in Firebase **Web** API key (a public client identifier) used to refresh the session |
 
 ---
 
@@ -218,8 +241,8 @@ orbiads auth login   # re-authenticate
 ### `Network not found`
 
 ```bash
-orbiads network list              # see available networks
-orbiads config set network_id ID  # set the correct one
+orbiads network list                             # see available networks
+orbiads network switch --network-code <code>     # activate the correct one
 ```
 
 ---
@@ -241,15 +264,6 @@ Before publishing:
 4. Build the package: `uv build`.
 5. Check the distributions: `twine check dist/*`.
 6. Upload, then verify from a clean environment with `pip install orbiads-cli==<version>`.
-
-If the source version is ahead of PyPI but the release gate is not green, keep
-the source version marked as unreleased instead of publishing or pretending the
-version exists on PyPI.
-
-Current release gate for `1.1.0`: not green. On 2026-06-10, `uv run pytest -q`
-passes collection after adding `PyYAML` to the dev extra, but the suite still
-fails on public CLI catalogue drift and MCP parity drift (`server_info`
-unmapped). PyPI therefore remains at `1.0.1`.
 
 ---
 

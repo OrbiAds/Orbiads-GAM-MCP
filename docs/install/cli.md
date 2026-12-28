@@ -48,7 +48,7 @@ The `install.sh` script detects your environment, prefers pipx if available, and
 orbiads --version
 ```
 
-Expected: `orbiads 1.0.1`
+Expected: `orbiads <version>` — the latest one is on [PyPI](https://pypi.org/project/orbiads-cli/).
 
 If you get `command not found`, try:
 ```bash
@@ -77,9 +77,9 @@ Waiting for authorization...
 ```
 
 1. Open the URL
-2. Enter the code shown
-3. Authorize with your Google account
-4. The CLI confirms: `Authenticated as user@gmail.com`
+2. Authorize with your Google account
+3. Check that the page shows the same code as the terminal, then confirm
+4. The CLI confirms: `Authenticated as user@example.com`
 
 ### Step 2: Verify
 
@@ -87,14 +87,20 @@ Waiting for authorization...
 orbiads auth status
 ```
 
-Expected: `Authenticated as user@gmail.com (network: 12345678)`
+Expected: `Authenticated as user@example.com (network: 12345678)`
 
 ### Token storage
 
-Tokens are stored in `~/.orbiads/config.json` with restricted file permissions (0600 on Unix). To remove them:
+Tokens are stored in `~/.orbiads/config.json` with restricted file permissions (0600 on Unix). To remove them from this computer:
 
 ```bash
 orbiads auth logout
+```
+
+`logout` only clears the local file. To revoke the access to Google Ad Manager that OrbiAds keeps (encrypted) on its server:
+
+```bash
+orbiads auth disconnect-gam
 ```
 
 ---
@@ -112,7 +118,7 @@ orbiads network list
 orbiads campaigns list
 
 # Get JSON output (for scripts and piping)
-orbiads campaigns list --json | jq '.data[] | .name'
+orbiads campaigns list --json | jq '.[] | .name'
 
 # Check your credit balance
 orbiads billing balance
@@ -125,10 +131,41 @@ orbiads billing balance
 The CLI stores settings in `~/.orbiads/config.json`:
 
 ```bash
-orbiads config list                  # show all settings
-orbiads config set network_id 12345  # set default GAM network
-orbiads config set output json       # default output format (table, json, csv)
+orbiads config show                        # show all settings
+orbiads config set --default-output json   # default output format (table, json, csv)
+orbiads network switch --network-code 12345 --yes   # change the active GAM network
 ```
+
+The active network is stored on the OrbiAds server, not in the local file: `network switch`
+is the only command that changes it, and it applies to every tool connected to your account.
+
+### Writes, `--yes` and exit codes
+
+Every command that changes something asks for confirmation. In a terminal it asks a
+question. Outside a terminal (script, CI, pipe, AI agent) it cannot ask: without `--yes`
+it writes nothing, says so on stderr and exits with code **7**.
+
+```bash
+orbiads orders archive 123          # terminal: asks; script: refused, exit code 7
+orbiads orders archive 123 --yes    # runs without a question
+```
+
+Commands with a server preview print that preview before asking or refusing, so you can
+review it first and re-run with `--yes`. Do not add `--yes` to a command nobody has reviewed.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success (or the user answered "no" in a terminal) |
+| 1 | Error (server, network, action not available from the CLI) |
+| 2 | Wrong usage |
+| 3 | Not found |
+| 4 | Not signed in, or permission denied |
+| 5 | Conflict |
+| 6 | Not enough credits |
+| 7 | Write refused: confirmation needed, add `--yes` |
+
+If the connection drops during a write, the CLI says that the outcome is unknown: check in
+Google Ad Manager before running the command again.
 
 ---
 
@@ -154,7 +191,7 @@ All three share the **same backend, same credits, same safety guardrails**.
 
 # 2. MCP — for AI agents
 ./install.sh claude            # Claude Code (current project)
-./install.sh claude --global   # Claude Code (all projects)
+./install.sh claude --global   # Claude Code (all projects, user scope)
 
 # 3. Skills — for guided workflows
 ./install.sh skills --copy     # install permanently
@@ -182,7 +219,7 @@ Claude: [executes CLI] Here are the underperforming campaigns...
 Skills provide guided workflows. You can feed CLI output into Skills:
 
 ```
-You: /orbiads:qa-preview
+You: /adops-creative
      Here's the campaign data: [paste orbiads campaigns get 123 --json]
 
 Claude: [runs QA checks using the skill's guardrails]
@@ -194,12 +231,12 @@ Claude: [runs QA checks using the skill's guardrails]
 # Export all campaigns as CSV
 orbiads campaigns list --output csv > campaigns.csv
 
-# Get the first underperforming campaign ID
-orbiads reporting run --template delivery --json | \
-  jq -r '.data[] | select(.deliveryRate < 50) | .id' | head -1
+# Run a report and keep the rows
+orbiads reporting run --dimensions DATE,ORDER_NAME --metrics AD_SERVER_IMPRESSIONS \
+  --start 2026-01-01 --end 2026-01-31 --output csv > delivery.csv
 
 # Pipe into another command
-CAMPAIGN_ID=$(orbiads campaigns list --json | jq -r '.data[0].id')
+CAMPAIGN_ID=$(orbiads campaigns list --json | jq -r '.[0].id')
 orbiads campaigns get "$CAMPAIGN_ID" --json
 ```
 
@@ -207,18 +244,15 @@ orbiads campaigns get "$CAMPAIGN_ID" --json
 
 ## Available Skills (Claude Code)
 
-When Skills are installed, these slash commands become available:
-
-| Skill | What it does |
+| Skill | What it covers |
 |-------|-------------|
-| `/orbiads:bootstrap` | Connect GAM, verify credentials, select network |
-| `/orbiads:inventory-ad-units` | Browse ad units, placements, targeting keys |
-| `/orbiads:availability-forecast` | Check inventory before trafficking (read-only) |
-| `/orbiads:advertiser-order-line-items` | Create advertisers, orders, line items |
-| `/orbiads:placements-targeting` | Build targeting configurations |
-| `/orbiads:native-image` | Traffic native/image creatives with upload |
-| `/orbiads:qa-preview` | Preview and coverage check before live push |
-| `/orbiads:deploy-reporting` | Deploy with dry-run + post-push delivery reports |
+| `orbiads` | Entry point: checks the session, picks MCP or CLI, routes to the others |
+| `orbiads-campaigns` | Orders, line items, creatives, creative QA, deployment |
+| `orbiads-inventory` | Ad units, placements, targeting, blueprints |
+| `orbiads-reporting` | Reports, delivery, forecasts |
+| `orbiads-deals` | Programmatic deals, proposals, companies |
+| `orbiads-audit` | Account audits, credits, change history |
+| `orbiads-admin` | Teams, sites, labels, network settings |
 
 ---
 
@@ -270,8 +304,8 @@ Verify your Google account has access to OrbiAds and GAM.
 ### `Network not found`
 
 ```bash
-orbiads network list              # list all available networks
-orbiads config set network_id ID  # set the correct one
+orbiads network list                             # see available networks
+orbiads network switch --network-code <code>     # activate the correct one
 ```
 
 ### Proxy / corporate firewall

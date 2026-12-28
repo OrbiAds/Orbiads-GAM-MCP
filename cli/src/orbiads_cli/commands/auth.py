@@ -10,11 +10,11 @@ from rich.console import Console
 from orbiads_cli import __version__, config
 from orbiads_cli.client import CliApiError, _detect_context, get_client
 from orbiads_cli.config import (
-    DEFAULT_API_URL,
     DEFAULT_FIREBASE_API_KEY,
     DEFAULT_FIREBASE_REFERER,
 )
-from orbiads_cli.output import OutputContext, render_detail
+from orbiads_cli.errors import handle_error
+from orbiads_cli.output import OutputContext, confirm, render_detail
 
 app = typer.Typer(help="Authentication (login, logout, status)", no_args_is_help=True)
 
@@ -29,9 +29,8 @@ _HTTP_TIMEOUT = 30.0
 
 
 def _get_api_url() -> str:
-    """Return the configured API URL or the default."""
-    cfg = config.load()
-    return cfg.get("apiUrl", DEFAULT_API_URL) if cfg else DEFAULT_API_URL
+    """Return the API URL in use (environment, saved value or default)."""
+    return config.api_url(config.load())
 
 
 def _cli_headers() -> dict[str, str]:
@@ -113,6 +112,7 @@ def login() -> None:
 
     # Step 3: Poll for authorization
     start_time = time.monotonic()
+    told_to_confirm = False
     try:
         with err_console.status("[bold green]Waiting for browser authorization...") as spinner:
             while True:
@@ -173,7 +173,16 @@ def login() -> None:
                     )
                     raise typer.Exit(code=4)
 
-                # status == "pending" — continue polling
+                elif status_value == "awaiting_confirmation" and not told_to_confirm:
+                    # Signed in, but the user must still confirm the code in the browser.
+                    told_to_confirm = True
+                    err_console.print(
+                        f"  Signed in. Check that the browser shows [bold yellow]{user_code}"
+                        "[/bold yellow], then confirm there to finish."
+                    )
+                    spinner.update("[bold green]Waiting for your confirmation in the browser...")
+
+                # "pending" or "awaiting_confirmation" — continue polling
 
     except KeyboardInterrupt:
         err_console.print("\n[yellow]Authorization cancelled.[/yellow]")
@@ -182,10 +191,22 @@ def login() -> None:
 
 @app.command()
 def logout() -> None:
-    """Clear local credentials."""
+    """Clear local credentials (the server keeps the GAM access: see disconnect-gam)."""
     config.clear()
     err_console.print("Logged out.")
     raise typer.Exit(code=0)
+
+
+@app.command("disconnect-gam")
+def disconnect_gam(ctx: typer.Context) -> None:
+    """Revoke the Google Ad Manager access that OrbiAds holds for this account."""
+    out = ctx.obj if isinstance(ctx.obj, OutputContext) else OutputContext()
+    if not confirm("Revoke the GAM access of this OrbiAds account? Reconnect to use GAM again.", out):
+        raise typer.Exit(code=0)
+    try:
+        render_detail(get_client().delete("/api/auth/gam/revoke"), out)
+    except CliApiError as exc:
+        handle_error(exc)
 
 
 @app.command()

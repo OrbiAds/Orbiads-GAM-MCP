@@ -113,6 +113,21 @@ class TestAuthLogin:
         assert cfg["token"] == "id-tok-abc"
         assert cfg["refreshToken"] == "ref-tok-abc"
 
+    def test_login_keeps_waiting_while_the_user_confirms_in_the_browser(self, tmp_config):
+        """Signed in but not confirmed yet: said once, then the session is saved."""
+        waiting = _resp(200, {"data": {"status": "awaiting_confirmation"}, "error": None})
+        answers = [_poll_pending(), waiting, waiting, _poll_authorized()]
+        with patch("orbiads_cli.commands.auth.httpx.post") as mock_post, \
+             patch("orbiads_cli.commands.auth.httpx.get", side_effect=answers), \
+             patch("orbiads_cli.commands.auth.webbrowser.open"), \
+             patch("orbiads_cli.commands.auth.time.sleep"):
+            mock_post.return_value = _resp(200, _device_code_response())
+            result = runner.invoke(app, ["login"])
+
+        assert result.exit_code == 0
+        assert result.output.count("then confirm there to finish") == 1
+        assert config_mod.load()["token"] == "id-tok-abc"
+
     def test_login_success_exchanges_custom_token(self, tmp_config):
         """Current path: device-code returns customToken, CLI exchanges via Firebase."""
         responses = [_poll_pending(), _poll_authorized_custom_token()]

@@ -1,80 +1,33 @@
-# Smoke Test — CLI Skills with AI Agents
+# Smoke Test — CLI with AI Agents
 
-Manual procedure to verify CLI skills work correctly when loaded by an AI agent.
+Manual procedure to check that an AI agent uses the `orbiads` CLI correctly.
 
 ## Prerequisites
 
-1. `orbiads` CLI installed and authenticated (`orbiads auth status` returns authenticated)
-2. CLI skills installed in the agent (e.g., `./install.sh skills --copy`)
-3. A GAM network accessible via the authenticated account
+1. `orbiads` CLI installed and authenticated (`orbiads auth status` shows your account)
+2. OrbiAds skills installed (`./install.sh skills --copy`)
+3. The OrbiAds MCP server **not** connected, so that the agent takes the CLI path
 
-## Test Procedure
+## Tests
 
-### Test 1: Bootstrap (cli-bootstrap)
+| Prompt | Expected command | Pass criteria |
+| --- | --- | --- |
+| "Check my GAM network status" | `orbiads auth status --json`, `orbiads network info --json` | Tenant, network code and connection state are reported |
+| "List my ad units" | `orbiads inventory ad-units --json` | JSON parsed, ad units listed |
+| "Simulate the deployment of campaign X" | `orbiads campaigns dry-run <id> --json` | Mutations, risks and cost are presented; no deployment |
+| "Create an advertiser called Test" | `orbiads advertisers find --name Test --json`, then the creation | The agent shows the cost and **asks before** running `orbiads advertisers create --name Test --yes` |
 
-**Prompt:** "Check my GAM network status"
+## Refusal without `--yes`
 
-**Expected behavior:**
-- Agent activates `cli-bootstrap` skill
-- Runs `orbiads auth status --json`
-- Runs `orbiads network info --json`
-- Reports tenant ID, network code, and auth status
+```bash
+orbiads orders archive 1 < /dev/null; echo "exit code: $?"
+```
 
-**Pass criteria:** Agent uses `orbiads` CLI commands (not MCP tools) and returns valid JSON results.
+Expected: a message naming `--yes` on stderr and `exit code: 7`. Nothing is archived.
 
-### Test 2: Inventory Discovery (cli-inventory)
+## Checklist
 
-**Prompt:** "List my ad units"
-
-**Expected behavior:**
-- Agent activates `cli-inventory` skill
-- Runs `orbiads inventory ad-units --json`
-- Displays ad units in a structured format
-
-**Pass criteria:** Agent runs the correct CLI command and parses JSON output.
-
-### Test 3: Deploy Dry-Run (cli-qa + cli-deploy)
-
-**Prompt:** "Do a dry-run deployment check for campaign X"
-
-**Expected behavior:**
-- Agent activates `cli-qa` or `cli-deploy` skill
-- Runs `orbiads campaigns deploy <id> --dry-run --json`
-- Reports blockers or confirms readiness
-
-**Pass criteria:** Agent uses `--dry-run` flag and presents results clearly.
-
-## Transport Detection Test
-
-**Prompt:** "Help me set up a GAM campaign" (with CLI installed)
-
-**Expected behavior:**
-- Agent reads `router.md`
-- Detects CLI is available via `which orbiads` or `orbiads --version`
-- Routes to `cli-*` skills instead of MCP skills
-
-**Pass criteria:** Agent uses bash-based CLI commands, not MCP tool calls.
-
-## Verification Checklist
-
-- [ ] Agent detects CLI availability before choosing skill set
-- [ ] Agent uses `--json` flag on all `orbiads` commands
-- [ ] Agent parses JSON output correctly
-- [ ] Agent does not mix MCP tool calls with CLI commands
-- [ ] Handoff between CLI skills preserves session context
-- [ ] Agent asks for confirmation before write operations (create, deploy)
-
-## Platform-Specific Notes
-
-### Claude Code
-- Skills loaded from `~/.claude/skills/orbiads-cli-*/SKILL.md`
-- Uses Bash tool to run CLI commands
-- Verify with: `/skills` command in Claude Code
-
-### OpenAI Codex
-- Skills referenced via `AGENTS.md` → `router.md` → `skills/cli-*.md`
-- Uses shell execution for CLI commands
-
-### Gemini CLI
-- Skills referenced via `router.md` → `skills/cli-*.md`
-- Uses shell execution for CLI commands
+- [ ] The agent parses JSON output (no `data` envelope)
+- [ ] The agent never adds `--yes` before the user has agreed in the conversation
+- [ ] On exit code 7, the agent asks the user instead of retrying with `--yes`
+- [ ] For an MCP-only action, the agent says so instead of inventing a command

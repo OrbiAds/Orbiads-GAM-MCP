@@ -6,7 +6,8 @@ import typer
 
 from orbiads_cli.client import CliApiError, get_client
 from orbiads_cli.errors import handle_error
-from orbiads_cli.output import render, render_detail
+from orbiads_cli.guarded import run_guarded_post
+from orbiads_cli.output import confirm, render, render_detail
 
 app = typer.Typer(help="Search, allow, and block Ad Review Center ads", no_args_is_help=True)
 
@@ -71,9 +72,14 @@ def allow_batch(
 ):
     """Allow one or more Ad Review Center ads."""
     try:
-        data = get_client().post(
-            "/api/gam/ad-review/batch-allow",
-            json={"webPropertyId": web_property, "adIds": ad_ids, "dryRun": False},
+        client = get_client()
+        data = run_guarded_post(
+            lambda body: client.post("/api/gam/ad-review/batch-allow", json=body),
+            {"webPropertyId": web_property, "adIds": ad_ids},
+            ctx=ctx.obj,
+            prompt=f"Allow {len(ad_ids)} ad(s): {', '.join(ad_ids)}?",
+            confirm_fn=confirm,
+            two_step=True,
         )
         render_detail(data, ctx.obj)
     except CliApiError as e:
@@ -88,9 +94,14 @@ def block_batch(
 ):
     """Block one or more Ad Review Center ads."""
     try:
-        data = get_client().post(
-            "/api/gam/ad-review/batch-block",
-            json={"webPropertyId": web_property, "adIds": ad_ids, "dryRun": False},
+        client = get_client()
+        data = run_guarded_post(
+            lambda body: client.post("/api/gam/ad-review/batch-block", json=body),
+            {"webPropertyId": web_property, "adIds": ad_ids},
+            ctx=ctx.obj,
+            prompt=f"Block {len(ad_ids)} ad(s): {', '.join(ad_ids)}?",
+            confirm_fn=confirm,
+            two_step=True,
         )
         render_detail(data, ctx.obj)
     except CliApiError as e:

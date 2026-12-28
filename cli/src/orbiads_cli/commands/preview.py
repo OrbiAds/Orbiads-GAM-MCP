@@ -41,7 +41,7 @@ def urls_get(
         None,
         "--network-code",
         "-n",
-        help="GAM network code to scope the library (e.g. 45515589). Defaults to active network.",
+        help="GAM network code to scope the library (e.g. 12345678). Defaults to active network.",
     ),
 ):
     """Get saved preview URLs scoped to a GAM network."""

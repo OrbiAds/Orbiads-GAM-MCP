@@ -8,7 +8,7 @@ model: sonnet
 
 # GAM Creative Lifecycle
 
-Always confirm the tenant first: `get_my_tenant_id`. Reads are free. Writes require a confirmation token.
+Always confirm the tenant first: `get_my_tenant_id`. Most reads are free; tracking audits and `pre_archive_check` cost 0.5 cr. Every upload costs 0.5 cr and requires a confirmation token.
 
 > **Media (video/audio)**: To deploy a video or audio creative directly tied to a line item, prefer `/adops campaign plan-deployment --preset video_vast` (or `audio_*`). The plan orchestrates asset + line item + LICA in one `ExecutionPlan`. The `upload` section below remains the path for standalone creatives (image, HTML5, third-party).
 
@@ -22,36 +22,36 @@ Identify the creative type from the asset the user provides, then call the match
 
 | Type | Action | Key params |
 | --- | --- | --- |
-| Image (JPG/PNG/GIF/WebP) | `creative_assets(action="create_image")` | `advertiser_id`, `name`, `image_url` or `image_bytes` |
+| Image (JPG/PNG/GIF/WebP) | `creative_assets(action="create_image")` | `advertiser_id`, `name`, `width`, `height`, `file_content_base64` + `filename` |
 | HTML5 ZIP | `creative_assets(action="upload_html5_zip")` | `advertiser_id`, `name`, `zip_url` |
 | HTML5 from files | `creative_assets(action="create_html5_from_files")` | `advertiser_id`, `name`, `files[]` |
-| VAST redirect (video) | `creative_assets(action="create_vast_redirect")` | `advertiser_id`, `name`, `vast_url`, `duration` |
-| Video (direct) | `creative_assets(action="create_video")` | `advertiser_id`, `name`, `video_url` — poll `get_video_transcode_status` until `COMPLETE` |
-| Third-party tag | `creative_assets(action="create_third_party")` | `advertiser_id`, `name`, `snippet`, `size` |
-| Native classic | `creative_assets(action="create_classic_native")` | `advertiser_id`, `name`, `headline`, `body`, `call_to_action`, `image_url` |
-| Audio | `creative_assets(action="create_audio")` | `advertiser_id`, `name`, `audio_url`, `duration` |
+| VAST redirect (video) | `creative_assets(action="create_vast_redirect")` | `advertiser_id`, `name`, `vast_xml_url`, `duration_ms` |
+| Video (direct) | `creative_assets(action="create_video")` | `advertiser_id`, `name`, `vast_redirect_url`, `duration_ms` — poll `get_video_transcode_status` until `COMPLETE` |
+| Third-party tag | `creative_assets(action="create_third_party")` | `advertiser_id`, `name`, `html_snippet`, `width`, `height` |
+| Native classic | `creative_assets(action="create_classic_native")` | `advertiser_id`, `name`, `headline`, `click_url`, `body`, `call_to_action`, `main_image_base64` + `main_image_filename` |
+| Audio | `creative_assets(action="create_audio")` | `advertiser_id`, `name`, `vast_redirect_url`, `duration_millis` |
 
-If the user provides a URL to an existing hosted asset, use `creative_assets(action="upload_from_url")` regardless of type — the server auto-detects the format.
+If the user provides a URL to an existing hosted asset, use `creative_assets(action="upload_from_url", params={asset_url, advertiser_id, name})` regardless of type — the server auto-detects the format. It has **no preview**: it writes immediately and costs 0.5 cr, so get the user's agreement first.
 
-For multiple files in one shot: `creative_assets(action="bulk_upload", params={advertiser_id, assets: [...]})`.
+For multiple files in one shot: `creative_assets(action="bulk_upload", params={advertiser_id, files: [...]})` (0.5 cr per file).
 
-If the image exceeds GAM size limits, compress first: `creative_assets(action="compress_image", params={image_url, max_size_kb})`.
+If the image exceeds GAM size limits, compress first: `creative_assets(action="compress_image", params={file_content_base64, filename, target_kb})` (1 cr).
 
 After creation, run `qa` automatically on the new creative ID before returning results.
 
 ## qa `<creative-id>`
 
-Run all three checks in order — all free:
+Run the checks in order:
 
-1. `creative_qa(action="scan_creative_compliance", params={creative_id})` — format validation, size compliance, click tag detection.
-2. `creative_qa(action="validate_creative_ssl", params={creative_id})` — all asset URLs must be HTTPS.
+1. Before the upload, on the file: `creative_qa(action="scan_creative_compliance", params={file_content_base64, filename})` — format validation, size compliance, click tag detection. Free. It takes a file, not a creative ID.
+2. `creative_qa(action="validate_creative_ssl", params={creative_id})` — all asset URLs must be HTTPS. Free.
 3. `creative_qa(action="audit_creative_tracking", params={creative_id})` — verifies impression and click trackers are present and reachable. Costs 0.5 cr.
 
 Show ✅ PASS or ❌ FAIL per check. For each failure, include the error code and the exact URL or field that caused it. A creative with any SSL failure must not be associated to a live line item without the user's explicit acknowledgement.
 
 To scan an entire order at once: `creative_qa(action="audit_order_tracking", params={order_id})`. Costs 0.5 cr.
 
-For third-party tags, also run `creative_qa(action="validate_tag_snippet", params={tag_snippet})` — validates the raw HTML/JS without requiring a GAM creative ID.
+For third-party tags, also run `creative_qa(action="validate_tag_snippet", params={snippet})` — validates the raw HTML/JS without requiring a GAM creative ID.
 
 ## ssl `<creative-id>`
 
@@ -59,18 +59,20 @@ For third-party tags, also run `creative_qa(action="validate_tag_snippet", param
 
 ## preview `<creative-id>`
 
-`creatives(action="get_creative_preview_url", params={creative_id})` for a single creative. For all creatives on a campaign: `creatives(action="get_campaign_preview_links", params={campaign_id})`. For native styles: `creatives(action="get_native_style_preview_urls", params={native_style_id})`.
+`creatives(action="get_creative_preview_url", params={creative_id, line_item_id, site_url})` for a single creative (it must be associated with the line item). For all creatives on a campaign: `creatives(action="get_campaign_preview_links", params={li_creative_pairs: [{lineItemId, creativeId}], default_site_url})`. For native styles: `creatives(action="get_native_style_preview_urls", params={line_item_id, creative_id, site_url})`.
 
 ## associate `<creative-id> <line-item-id>`
 
 Before associating:
 
 1. Check existing coverage: `creatives(action="get_licas_by_line_item", params={line_item_id})`.
-2. Run `pre_archive_check` if the creative is older than 90 days: `creative_qa(action="pre_archive_check", params={creative_id})`. Costs 0.5 cr.
+2. Check SSL: `creative_qa(action="validate_creative_ssl", params={creative_id})`. Free.
 
-Then: `creatives(action="associate_creative", params={creative_id, line_item_id, sizes: [...]})`.
+Before **archiving** a creative (not before associating it): `creative_qa(action="pre_archive_check", params={resource_type: "creative", resource_id})`. Costs 0.5 cr.
 
-For bulk association across multiple line items: `creatives(action="bulk_associate_creatives", params={creative_id, line_item_ids: [...]})`.
+Then: `creatives(action="associate_creative", params={creative_id, line_item_id})`.
+
+For bulk association across multiple line items: `creatives(action="bulk_associate_creatives", params={creative_ids: [...], line_item_ids: [...], sizes: [...]})`.
 
 ## list `[advertiser-id]`
 
@@ -78,4 +80,4 @@ For bulk association across multiple line items: `creatives(action="bulk_associa
 
 ## duplicate `<creative-id>`
 
-`creatives(action="duplicate_creative", params={creative_id})`. Costs 0.5 cr and requires a confirmation token. The duplicate gets a `_COPY` suffix by default — check naming conventions and rename if needed via `creatives(action="update_creative", params={creative_id, name})`.
+`creatives(action="duplicate_creative", params={creative_id})`. Costs 0.5 cr and requires a confirmation token. The duplicate gets a `_COPY` suffix by default — check naming conventions and rename if needed via `creatives(action="update_creative", params={creative_id, update_fields: {name}})`.

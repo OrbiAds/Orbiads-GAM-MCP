@@ -156,11 +156,12 @@ def test_ad_units_table_flattens_sizes_and_prints_footer_notes():
 
 
 def test_placements_without_filter_options_keeps_the_legacy_call():
-    client = _client({"placements": []})
+    client = _client({"items": [{"id": "pl-7"}], "total": 1, "offset": 0, "limit": 9})
 
     result = _run("inventory", client, "inventory", "placements", "--limit", "9")
 
     assert result.exit_code == 0, result.output
+    assert "pl-7" in result.output
     client.get.assert_called_once_with("/api/gam/placements", params={"limit": 9})
 
 

@@ -1033,8 +1033,9 @@ def upload_custom(
         if "=" not in spec:
             handle_error(
                 CliApiError(
-                    "VALIDATION_ERROR",
+                    2,
                     f"--asset must be macroName=/path/to/file (got: {spec})",
+                    "VALIDATION_ERROR",
                 )
             )
             return
@@ -1044,7 +1045,7 @@ def upload_custom(
         if not macro_name or not path:
             handle_error(
                 CliApiError(
-                    "VALIDATION_ERROR", f"--asset has empty macroName or path: {spec}"
+                    2, f"--asset has empty macroName or path: {spec}", "VALIDATION_ERROR"
                 )
             )
             return

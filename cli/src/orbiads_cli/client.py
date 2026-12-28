@@ -11,8 +11,9 @@ from typing import Any
 import httpx
 import typer
 
-from orbiads_cli import __version__, config
+from orbiads_cli import __version__, config, output
 from orbiads_cli.config import DEFAULT_FIREBASE_API_KEY, DEFAULT_FIREBASE_REFERER
+from orbiads_cli.write_policy import is_write
 
 # Firebase Web API keys are public client identifiers, not server secrets.
 # ORBIADS_FIREBASE_KEY remains as an override for staging/self-hosted builds.
@@ -23,6 +24,13 @@ def _get_firebase_refresh_url() -> str:
 
 # Exponential backoff delays for 429 retries (seconds).
 _BACKOFF_DELAYS = [1, 2, 4]
+
+# The backend kills a request after 300 s: wait that long for an answer, so that a slow
+# analysis or write is never cut while the server is still working on it.
+_TIMEOUT = httpx.Timeout(30.0, read=310.0)
+
+# Failures raised before the request reached the server: nothing was executed.
+_NOT_SENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout, httpx.UnsupportedProtocol)
 
 _CONTEXT_ENV_KEYS = {
     "claude": "CLAUDECODE",
@@ -171,7 +179,7 @@ class OrbiAdsClient:
                 "X-OrbiAds-Client": f"cli/{__version__}",
                 "X-OrbiAds-Client-Context": self._cli_context,
             },
-            timeout=30.0,
+            timeout=_TIMEOUT,
         )
         self._refreshed = False  # guard: at most one refresh per request
 
@@ -226,15 +234,43 @@ class OrbiAdsClient:
 
     # -- core request loop ---------------------------------------------------
 
-    def _request(self, method: str, path: str, **kwargs: Any) -> Any:
+    def _send(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+        """One HTTP round trip; a transport failure becomes a :class:`CliApiError`."""
+        try:
+            return self._http.request(method, path, **kwargs)
+        except httpx.HTTPError as exc:
+            reason = str(exc) or type(exc).__name__
+            if isinstance(exc, _NOT_SENT):
+                raise CliApiError(
+                    1,
+                    f"Cannot reach the OrbiAds server ({reason}). Nothing was executed.",
+                    "NETWORK_ERROR",
+                ) from exc
+            if is_write(method, path, json=kwargs.get("json"), params=kwargs.get("params")):
+                raise CliApiError(
+                    1,
+                    f"No answer from the server ({reason}). The outcome of this write is "
+                    "UNKNOWN: it may have been executed. Check in GAM or OrbiAds before "
+                    "running it again.",
+                    "WRITE_OUTCOME_UNKNOWN",
+                ) from exc
+            raise CliApiError(
+                1, f"No answer from the server ({reason}). Retry later.", "NETWORK_ERROR"
+            ) from exc
+
+    def _exchange(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+        """Approve (writes), send, then handle one token refresh and the 429 backoff."""
+        if is_write(method, path, json=kwargs.get("json"), params=kwargs.get("params")):
+            output.require_write_approval(f"{method} {path}")
+
         self._refreshed = False
-        resp = self._http.request(method, path, **kwargs)
+        resp = self._send(method, path, **kwargs)
 
         # 401 → attempt one token refresh then retry
         if resp.status_code == 401 and not self._refreshed:
             if self._refresh_token():
                 self._refreshed = True
-                resp = self._http.request(method, path, **kwargs)
+                resp = self._send(method, path, **kwargs)
             else:
                 raise CliApiError(
                     4, "Session expired. Run `orbiads auth login`."
@@ -243,25 +279,13 @@ class OrbiAdsClient:
         # 429 → exponential backoff (max 3 retries)
         if resp.status_code == 429:
             resp = self._retry_with_backoff(method, path, **kwargs)
+        return resp
 
-        # Parse JSend envelope
-        return self._parse_response(resp)
+    def _request(self, method: str, path: str, **kwargs: Any) -> Any:
+        return self._parse_response(self._exchange(method, path, **kwargs))
 
     def _request_raw(self, method: str, path: str, **kwargs: Any) -> Any:
-        self._refreshed = False
-        resp = self._http.request(method, path, **kwargs)
-
-        if resp.status_code == 401 and not self._refreshed:
-            if self._refresh_token():
-                self._refreshed = True
-                resp = self._http.request(method, path, **kwargs)
-            else:
-                raise CliApiError(4, "Session expired. Run `orbiads auth login`.")
-
-        if resp.status_code == 429:
-            resp = self._retry_with_backoff(method, path, **kwargs)
-
-        return self._parse_raw_response(resp)
+        return self._parse_raw_response(self._exchange(method, path, **kwargs))
 
     # -- token refresh -------------------------------------------------------
 
@@ -314,7 +338,7 @@ class OrbiAdsClient:
                 f"Rate limited, retrying in {delay}s...", err=True
             )
             time.sleep(delay)
-            resp = self._http.request(method, path, **kwargs)
+            resp = self._send(method, path, **kwargs)
             if resp.status_code != 429:
                 return resp
         # Return the last 429 so the caller can raise the appropriate error.
@@ -327,23 +351,34 @@ class OrbiAdsClient:
     def _parse_response(resp: httpx.Response) -> Any:
         """Parse a JSend-style envelope.
 
-        On success returns the ``data`` field.
-        On error raises :class:`CliApiError` with the correct exit code.
+        On success returns the ``data`` field (the raw text for a ``text/csv`` body).
+        On error raises :class:`CliApiError` with the correct exit code. An envelope whose
+        ``error`` is set is an error whatever the HTTP status: several routes answer 200.
         """
+        if resp.status_code < 400:
+            if resp.headers.get("content-type", "").startswith("text/csv"):
+                return resp.text
+            if resp.status_code == 204:
+                return None
         try:
             body = resp.json()
-        except Exception:
-            if resp.status_code >= 400:
-                raise CliApiError(
-                    _exit_code(resp.status_code),
-                    f"HTTP {resp.status_code} (non-JSON response)",
-                )
-            return None
+        except ValueError:
+            raise CliApiError(
+                _exit_code(resp.status_code),
+                f"HTTP {resp.status_code} (non-JSON response)",
+            ) from None
+        if not isinstance(body, dict):
+            raise CliApiError(
+                _exit_code(resp.status_code),
+                f"HTTP {resp.status_code} (unexpected response body)",
+            )
 
-        if resp.status_code >= 400:
-            err = body.get("error") or {}
-            code = err.get("code", "")
-            message = err.get("message", f"HTTP {resp.status_code}")
+        if resp.status_code >= 400 or body.get("error"):
+            err = body.get("error")
+            if not isinstance(err, dict):
+                err = {"message": str(err)} if err else {}
+            code = err.get("code") or ""
+            message = err.get("message") or f"HTTP {resp.status_code}"
             details: dict[str, Any] = {}
 
             # Extract structured details from the error payload.
@@ -380,13 +415,11 @@ class OrbiAdsClient:
         """Parse non-JSend JSON responses such as MCP JSON-RPC payloads."""
         try:
             body = resp.json()
-        except Exception:
-            if resp.status_code >= 400:
-                raise CliApiError(
-                    _exit_code(resp.status_code),
-                    f"HTTP {resp.status_code} (non-JSON response)",
-                )
-            return None
+        except ValueError:
+            raise CliApiError(
+                _exit_code(resp.status_code),
+                f"HTTP {resp.status_code} (non-JSON response)",
+            ) from None
 
         if resp.status_code >= 400:
             err = body.get("error") if isinstance(body, dict) else None
@@ -442,5 +475,5 @@ def get_client() -> OrbiAdsClient:
         )
         raise typer.Exit(code=4)
 
-    _singleton = OrbiAdsClient(cfg)
+    _singleton = OrbiAdsClient({**cfg, "apiUrl": config.api_url(cfg)})
     return _singleton

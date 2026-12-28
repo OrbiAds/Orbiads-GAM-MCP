@@ -125,17 +125,15 @@ class TestLineItems_61_4:
         assert result.exit_code == 0
         client.get.assert_called_once_with("/api/gam/jobs/j1/verify")
 
-    def test_update_targeting_patches(self, authenticated_config, tmp_path):
-        client = _mock_client(patch_return={"updated": True})
-        f = _write_json(tmp_path, {"geo": ["FR"]})
+    def test_update_targeting_is_refused_as_mcp_only(self, authenticated_config, tmp_path):
+        """The REST route was removed (Story 100.14): no request, an explicit refusal."""
+        client = _mock_client()
         with patch("orbiads_cli.commands.line_items.get_client", return_value=client):
-            result = runner.invoke(
-                app, ["line-items", "update-targeting", "c1", "li1", "--file", f]
-            )
-        assert result.exit_code == 0
-        client.patch.assert_called_once_with(
-            "/api/campaigns/c1/line-items/li1/targeting", json={"geo": ["FR"]}
-        )
+            result = runner.invoke(app, ["line-items", "update-targeting", "c1", "li1", "--yes"])
+        assert result.exit_code == 1
+        assert "not available from the CLI" in result.output
+        assert 'line_items(action="update_targeting"' in result.output
+        client.patch.assert_not_called()
 
 
 # ─── jobs (3 verbs) ────────────────────────────────────────────────────────

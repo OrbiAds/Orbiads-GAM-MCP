@@ -138,8 +138,8 @@ def test_creative_wrappers_update_and_lifecycle_calls(authenticated_config, tmp_
             app,
             ["creative-wrappers", "update", "2", "--file", str(payload_path)],
         )
-        activate = runner.invoke(app, ["creative-wrappers", "activate", "2"])
-        deactivate = runner.invoke(app, ["creative-wrappers", "deactivate", "2"])
+        activate = runner.invoke(app, ["creative-wrappers", "activate", "2", "--yes"])
+        deactivate = runner.invoke(app, ["creative-wrappers", "deactivate", "2", "--yes"])
 
     assert update.exit_code == 0, update.output
     assert activate.exit_code == 0, activate.output

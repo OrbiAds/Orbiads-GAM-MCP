@@ -121,7 +121,7 @@
 | Tool | Status | REST | CLI | Sub-actions |
 |------|--------|------|-----|-------------|
 | `check_credentials` | FULL | GET /api/auth/gam/connection-state | `auth status` | — |
-| `disconnect_gam` | FULL | DELETE /api/auth/gam/revoke | `auth logout` | — |
+| `disconnect_gam` | FULL | DELETE /api/auth/gam/revoke | `auth disconnect-gam` | — |
 | `get_my_tenant_id` | FULL | GET /api/me | `auth status` | — |
 | `initiate_gam_auth` | FULL | POST /api/auth/gam/device-code | `auth login` | — |
 | `poll_auth_status` | FULL | GET /api/auth/gam/device-token-status | `auth login` | — |

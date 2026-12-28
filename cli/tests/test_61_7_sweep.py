@@ -82,7 +82,7 @@ def test_settings_presets_create(authenticated_config, tmp_path):
 def test_settings_presets_delete(authenticated_config):
     client = _mock_client(delete={"ok": True})
     with patch("orbiads_cli.commands.settings_cmd.get_client", return_value=client):
-        result = runner.invoke(app, ["settings", "presets", "delete", "p1"])
+        result = runner.invoke(app, ["settings", "presets", "delete", "p1", "--yes"])
     assert result.exit_code == 0
     client.delete.assert_called_once_with("/api/settings/presets/p1")
 

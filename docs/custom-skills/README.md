@@ -225,8 +225,10 @@ Write each step like this:
 > **Step: build the roadblock line item.**
 >
 > - MCP: `line_items(action="create", params={…, dry_run: true})`
-> - CLI: `orbiads line-items create … --json` *(verify against `PARITY.md`
->   before relying on it; if absent, this step is **MCP-only**)*
+> - CLI: **MCP-only** — always check `PARITY.md` before writing a command
+
+Outside a terminal, a CLI write needs `--yes` (exit code 7 otherwise): show the user what will
+change and get their agreement before adding it.
 
 For the CLI, **always pass `--json`** so the agent gets machine-parseable
 output, and run `orbiads auth status --json` first to confirm authentication.
@@ -244,14 +246,17 @@ into the skill body under a `## Safety Contract` heading:
 - Derive the tenant/network from the auth tools — `auth check_credentials`,
   `get_my_tenant_id`, or `orbiads auth status`. NEVER invent a `tenantId` or
   `networkCode`. If the user is not authenticated, stop and tell them to log in.
-- Reads are FREE (cost = 0). Use them liberally to ground every recommendation
-  in real network state.
+- Most reads are free; report runs, exports and audits cost credits. Check the cost in the
+  tool matrix, and ask before a paid read.
 - Every WRITE follows preview → confirm → execute:
     1. Call the tool with `dry_run: true` (or `preview`) to get an ExecutionPlan.
     2. Render the diff + the credit cost to the user.
     3. Wait for explicit confirmation.
     4. Execute with the `confirmation_token` from the preview (token TTL ≤ 5 min).
-- NEVER bypass `billing_guard`. Reads free, writes cost credits — period.
+  Some writes have no preview (`UNSUPPORTED_DRY_RUN`): give a full recap and the cost, then
+  wait for the same explicit confirmation.
+- CLI writes need `--yes` outside a terminal. Add it only after that confirmation.
+- NEVER bypass `billing_guard`.
 - NEVER retry a failed write more than 2 times. GAM SOAP writes are NOT
   idempotent; a blind retry can double-create. Surface the error instead.
 - Surface error codes as-is: CONFIRMATION_REQUIRED, IDEMPOTENCY_KEY_MISMATCH,

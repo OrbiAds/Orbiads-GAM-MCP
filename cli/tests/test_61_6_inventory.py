@@ -42,7 +42,7 @@ GET_DELETE = [
 def test_inventory_get_delete_verbs(authenticated_config, argv, method, path):
     client = _mock_client(**{method: {"ok": True}})
     with patch("orbiads_cli.commands.inventory.get_client", return_value=client):
-        result = runner.invoke(app, argv)
+        result = runner.invoke(app, [*argv, "--yes"])
     assert result.exit_code == 0, result.output
     getattr(client, method).assert_called_once_with(path)
 

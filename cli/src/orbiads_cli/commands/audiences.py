@@ -10,7 +10,7 @@ import typer
 
 from orbiads_cli.client import CliApiError, get_client
 from orbiads_cli.errors import handle_error
-from orbiads_cli.output import OutputContext, render
+from orbiads_cli.output import OutputContext, confirm, render
 
 app = typer.Typer(help="Manage GAM audience segments (Story 61.7)", no_args_is_help=True)
 
@@ -100,6 +100,8 @@ def audiences_action(
 ):
     """Perform a bulk action (activate/deactivate/delete) on audience segments."""
     payload = _load_json_payload(file)
+    if not confirm(f"Run action '{payload.get('action')}' on audience segment(s): {payload.get('segmentIds')}?", ctx.obj):
+        raise typer.Exit(code=0)
     try:
         data = get_client().post("/api/gam/audience-segments/action", json=payload)
         render_detail(data, ctx.obj)

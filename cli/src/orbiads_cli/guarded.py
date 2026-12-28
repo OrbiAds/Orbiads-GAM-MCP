@@ -11,8 +11,9 @@ GAM network). This helper drives the two calls so the commands stay one-liners:
    stderr and ask the human (``confirm``);
 3. send the payload again with the ``confirmationToken``.
 
-``--yes`` (and a non-TTY) only skips step 2's HUMAN prompt: the preview and the token round
-trip always happen, so a script can no longer fire an irreversible write in one blind call.
+``--yes`` only skips step 2's HUMAN prompt: the preview and the token round trip always
+happen. Without a terminal and without ``--yes`` the command stops after the preview (exit
+code 7): show it to the person, then run the same command again with ``--yes``.
 """
 
 from __future__ import annotations
@@ -66,6 +67,9 @@ def _summary(item: dict[str, Any]) -> str:
     for key in ("action", "order_ids", "line_item_ids", "line_item_id", "creative_ids"):
         if key in item:
             parts.append(f"{key}={item[key]}")
+    if not parts:  # another kind of write: show what it will send
+        hidden = ("operation", "irreversible", "overbook", "warning")
+        parts = [f"{k}={v}" for k, v in item.items() if k not in hidden and v not in (None, [], {})]
     return " ".join(parts)
 
 

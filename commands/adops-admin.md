@@ -24,21 +24,21 @@ Read: `gam_admin(area="teams", action="list")` — returns all teams with their 
 
 Write (executes immediately — confirm with the user first):
 1. Summarize the intended change — team name, member list, permissions scope. Wait for user confirmation.
-2. Execute: `gam_admin(area="teams", action="create", params={name, description, ...})`.
+2. Execute (0.5 cr): `gam_admin(area="teams", action="create", params={team: {displayName, description, ...}})`.
 
-Update: `gam_admin(area="teams", action="patch", params={team_id, ...})` — confirm with the user, then execute.
+Update: `gam_admin(area="teams", action="patch", params={team_id, team: {...}, update_mask: ["displayName"]})` — confirm with the user, then execute.
 
 ## sites
 
 Read: `gam_admin(area="sites", action="list")` — site records with their associated ad units and networks.
 
-Write: `gam_admin(area="sites", action="create", params={name, url, ...})` — confirm with the user first (executes immediately).
+Write: `gam_admin(area="sites", action="create", params={site: {url, ...}})` — confirm with the user first (executes immediately, 0.5 cr).
 
 ## labels
 
 Read: `gam_admin(area="labels", action="list")` — network labels and their applied-to counts.
 
-Write: `gam_admin(area="labels", action="create", params={name, description, ...})` — confirm with the user first (executes immediately).
+Write: `gam_admin(area="labels", action="create", params={label: {displayName, description, ...}})` — confirm with the user first (executes immediately, 0.5 cr).
 
 Labels can be applied to ad units, line items, and orders — surface current application counts before deletion.
 
@@ -46,7 +46,7 @@ Labels can be applied to ad units, line items, and orders — surface current ap
 
 Read: `gam_admin(area="custom_fields", action="list")` — custom field definitions (name, type, entity type).
 
-Write: `gam_admin(area="custom_fields", action="create", params={name, entity_type, data_type, ...})` — confirm with the user first (executes immediately).
+Write: `gam_admin(area="custom_fields", action="create", params={custom_field: {displayName, entityType, dataType, ...}})` — confirm with the user first (executes immediately, 0.5 cr).
 
 Before creating a new field, check for duplicates: `gam_admin(area="custom_fields", action="list")` filtered by entity type.
 
