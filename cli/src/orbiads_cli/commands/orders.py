@@ -195,10 +195,16 @@ def archive(
     """Archive an order."""
     out: OutputContext = ctx.obj
     effective_ctx = OutputContext(format=out.format, yes=out.yes or yes)
-    if not confirm(f"Archive order {order_id}?", effective_ctx):
-        raise typer.Exit(code=0)
     try:
-        get_client().post(f"/api/gam/orders/{order_id}/archive")
+        client = get_client()
+        run_guarded_post(
+            lambda body: client.post(f"/api/gam/orders/{order_id}/archive", json=body),
+            {},
+            ctx=effective_ctx,
+            prompt=f"Archive order {order_id}?",
+            confirm_fn=confirm,
+            two_step=True,
+        )
         success(f"Order {order_id} archived.")
     except CliApiError as e:
         handle_error(e)

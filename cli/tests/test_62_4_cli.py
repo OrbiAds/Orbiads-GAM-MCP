@@ -118,11 +118,14 @@ def test_advertisers_agencies_update(authenticated_config, tmp_path):
 
 
 def test_orders_archive(authenticated_config):
-    client = _mock_client(post={"archived": True})
+    client = _mock_client(post={"confirmationToken": "tok", "preview": []})
     with patch("orbiads_cli.commands.orders.get_client", return_value=client):
         result = runner.invoke(app, ["orders", "archive", "o1", "--yes"])
     assert result.exit_code == 0
-    client.post.assert_called_once_with("/api/gam/orders/o1/archive")
+    assert [c.kwargs["json"] for c in client.post.call_args_list] == [
+        {"dryRun": True},
+        {"confirmationToken": "tok"},
+    ]
 
 
 def test_orders_update(authenticated_config, tmp_path):
