@@ -3,7 +3,7 @@
 [English](README.md) · [Français](README.fr.md)
 
 <p align="center">
-  <img src="./logo/terminal_mockup.png" alt="OrbiAds terminal workflow showing Google Ad Manager checks from the command line" width="920"/>
+  <img src="./logo/example-en.png" alt="Example exchange: an assistant previews a three-size display campaign, flags a shortage on 320x50, then creates the order as a draft after confirmation" width="620"/>
   <br/>
   <sub>Hosted MCP for AI agents, plus a Python CLI for terminal and CI workflows.</sub>
 </p>
@@ -23,7 +23,7 @@
 [![MCP.so](https://img.shields.io/badge/MCP.so-indexed-111827)](https://mcp.so/server/OrbiAds/Orbiads-GAM-MCP)
 [![Smithery](https://img.shields.io/badge/Smithery-submission_ready-f59e0b)](https://smithery.ai/new)
 
-**OrbiAds is a hosted Google Ad Manager MCP server** that gives AI assistants — Claude, ChatGPT, Gemini, Cursor, and OpenAI Codex — direct, natural-language access to Google Ad Manager. It covers **496 operations** across campaigns, orders, line items, creatives, inventory, targeting, and reporting, on the **current GAM API (v202608)**, with OAuth and confirm-before-write guardrails.
+**OrbiAds is a hosted Google Ad Manager MCP server** that gives AI assistants — Claude, ChatGPT, Gemini, Cursor, and OpenAI Codex — direct, natural-language access to Google Ad Manager. It covers **518 operations** across campaigns, orders, line items, creatives, inventory, targeting, and reporting, on the **current GAM API (v202608)**, with OAuth and confirm-before-write guardrails.
 
 [**→ Get started free at orbiads.com**](https://orbiads.com) · [**★ Star this repo**](https://github.com/OrbiAds/Orbiads-GAM-MCP)
 
@@ -102,7 +102,7 @@ orbiads network info
 | Interface | AI agent (Claude, ChatGPT, Gemini) | Terminal / command line |
 | Installation | URL to paste into agent settings | `pip install orbiads-cli` |
 | Authentication | OAuth via browser (automatic) | OAuth Device Flow (code displayed) |
-| Best for | Exploration, conversations, guided workflows | Scripts, CI/CD, headless automation |
+| Best for | Exploration, conversations, guided workflows | Local files, scripts, CI/CD |
 | Output format | Natural language via the agent | JSON or structured table |
 | Credits | Same consumption grid | Same consumption grid |
 | Offline | No — requires internet | No — requires internet |
@@ -121,6 +121,7 @@ orbiads network info
 | `orbiads orders list` | List orders in the network |
 | `orbiads line-items list --order-id ID` | List line items for an order |
 | `orbiads creatives list` | List creatives |
+| `orbiads creatives upload banner.png --name "Banner" --advertiser-id 5012345678 --size 300x250` | Upload a local image, HTML5 ZIP, video or audio file |
 | `orbiads inventory ad-units` | List ad units |
 | `orbiads reporting forecast standalone --file FILE` | Run a standalone inventory forecast |
 | `orbiads reporting templates run ID` | Run a report from a template |
@@ -175,15 +176,48 @@ This copies our 6 consolidated skill files to your `~/.claude/skills/` directory
 
 OrbiAds is a hosted **MCP server** that connects your AI assistant directly to Google Ad Manager (GAM). Instead of clicking through the GAM interface or writing API scripts, you describe what you want in plain language — OrbiAds handles the API calls, guardrails, and audit trail.
 
-```text
-You: "Run a standalone inventory forecast on the homepage banner for a 300x250 in France next week"
-OrbiAds: [runs forecast] → Available: 1.2M impressions. Pressure: low. Safe to traffic.
+### Example: a display campaign
 
-You: "Create the line item for Renault, €15 CPM, Monday to Friday"
-OrbiAds: [applies guardrails] → Preview ready. Confirm to push?
-```
+The image at the top of this page shows the full exchange. In short:
+
+1. **You ask:** *"Prepare the Winter Sale campaign for Maison Lorme, January 6 to February 2, in France, on the Homepage ad unit. 100,000 impressions per size, €4.50 CPM."*
+2. **OrbiAds previews:** it checks the forecast for each size, warns that 320×50 will probably miss its goal, and gives the cost. Nothing exists in your network yet.
+3. **You confirm.** OrbiAds creates the order as a draft and returns preview links. It delivers only once the order is approved.
+
+<sub>The advertiser and the figures are fictional.</sub>
 
 No scripts. No API tokens to manage. No switching tabs.
+
+---
+
+## Upload creatives: assistant or CLI?
+
+It depends on where the creative is. An assistant sends text to OrbiAds over MCP: a URL or a tag gets through, a file on your disk does not. That is what the CLI is for.
+
+| Your creative is… | Use | Example |
+| --- | --- | --- |
+| A tag or a redirect | Your assistant | *"Create the creative 'Lorme 728x90' for advertiser 5012345678 with this CM360 redirect: …"* |
+| Online: cloud, CDN or agency server | Your assistant | *"Create the Lorme campaign with these three images:"* followed by the URLs |
+| A file on your computer | The CLI | See below |
+
+**A folder of HTML5 ZIPs received by email:**
+
+```bash
+for f in lorme-*-300x250.zip; do
+  orbiads --yes creatives upload "$f" \
+    --name "${f%.zip}" \
+    --advertiser-id 5012345678 \
+    --size 300x250
+done
+```
+
+Run it with `--dry-run` instead of `--yes` first: nothing is sent.
+
+- **Several creatives by URL:** in a campaign, OrbiAds downloads all the images, shows one preview and waits for one confirmation. Without a campaign, you confirm them one at a time.
+- **Tracking:** give the impression pixel, the HTML5 click tracker or the video and audio events with the creative, or add them later without uploading it again.
+- **Why not attach the file to the chat?** The assistant would have to copy it out as text. A 1 MB image is about 1.4 million characters.
+
+Formats and size limits: [orbiads.com/docs/upload-creatives](https://orbiads.com/docs/upload-creatives)
 
 ---
 
@@ -287,7 +321,7 @@ Click on any domain below to see which tools and capabilities are included:
 *   `audit` — Search network audit logs and read GAM change history (`list_change_events` / `get_change_event`: GAM's own change events on the active network, read-only).
 </details>
 
-> See [`docs/tool-matrix/README.md`](./docs/tool-matrix/README.md) for the complete parity matrix detailing exact costs, writes, and parameters for all 496 actions.
+> See [`docs/tool-matrix/README.md`](./docs/tool-matrix/README.md) for the complete parity matrix detailing exact costs, writes, and parameters for all 518 actions.
 
 ---
 

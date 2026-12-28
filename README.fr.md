@@ -3,7 +3,7 @@
 [English](README.md) · [Français](README.fr.md)
 
 <p align="center">
-  <img src="./logo/terminal_mockup.png" alt="Workflow terminal OrbiAds montrant des vérifications Google Ad Manager en ligne de commande" width="920"/>
+  <img src="./logo/example-fr.png" alt="Exemple d’échange : l’assistant montre l’aperçu d’une campagne en trois formats, signale un manque sur le 320x50, puis crée l’ordre en brouillon après confirmation" width="620"/>
   <br/>
   <sub>MCP hébergé pour agents IA, avec un CLI Python pour le terminal et la CI.</sub>
 </p>
@@ -23,7 +23,7 @@
 [![MCP.so](https://img.shields.io/badge/MCP.so-indexed-111827)](https://mcp.so/server/OrbiAds/Orbiads-GAM-MCP)
 [![Smithery](https://img.shields.io/badge/Smithery-submission_ready-f59e0b)](https://smithery.ai/new)
 
-**OrbiAds est un serveur MCP Google Ad Manager hébergé** qui donne aux assistants IA — Claude, ChatGPT, Gemini, Cursor et OpenAI Codex — un accès direct à Google Ad Manager en langage naturel. Il couvre **496 opérations** sur les campagnes, ordres, line items, créatifs, inventaire, ciblage et reporting, sur l'**API GAM actuelle (v202608)**, avec OAuth et confirmation avant chaque écriture.
+**OrbiAds est un serveur MCP Google Ad Manager hébergé** qui donne aux assistants IA — Claude, ChatGPT, Gemini, Cursor et OpenAI Codex — un accès direct à Google Ad Manager en langage naturel. Il couvre **518 opérations** sur les campagnes, ordres, line items, créatifs, inventaire, ciblage et reporting, sur l'**API GAM actuelle (v202608)**, avec OAuth et confirmation avant chaque écriture.
 
 [**→ Commencer gratuitement sur orbiads.com**](https://orbiads.com) · [**★ Star ce dépôt**](https://github.com/OrbiAds/Orbiads-GAM-MCP)
 
@@ -121,6 +121,7 @@ orbiads network info
 | `orbiads orders list` | Lister les ordres (orders) du réseau |
 | `orbiads line-items list --order-id ID` | Lister les éléments publicitaires (line items) d'un ordre |
 | `orbiads creatives list` | Lister les créations (creatives) |
+| `orbiads creatives upload banniere.png --name "Bannière" --advertiser-id 5012345678 --size 300x250` | Envoyer une image, un ZIP HTML5, une vidéo ou un son depuis votre ordinateur |
 | `orbiads inventory ad-units` | Lister les blocs d'annonces (ad units) |
 | `orbiads reporting forecast standalone --file FILE` | Lancer une prévision d'inventaire autonome |
 | `orbiads reporting templates run ID` | Lancer un rapport à partir d'un modèle |
@@ -175,15 +176,48 @@ Cela copiera nos 6 compétences consolidées dans votre dossier `~/.claude/skill
 
 OrbiAds est un **serveur MCP** hébergé qui connecte votre assistant IA directement à Google Ad Manager (GAM). Au lieu de cliquer laborieusement dans l'interface de GAM ou d'écrire des scripts d'API complexes, vous décrivez ce que vous souhaitez en langage naturel — OrbiAds gère les appels d'API, les garde-fous de facturation et l'audit.
 
-```text
-Vous : "Vérifie la disponibilité de l'inventaire pour le pavé de la page d'accueil en France la semaine prochaine"
-OrbiAds : [lance la prévision] → Disponible : 1,2M d'impressions. Pression : faible. Prêt à diffuser.
+### Exemple : une campagne display
 
-Vous : "Crée l'élément publicitaire pour Renault, 15€ du CPM, du lundi au vendredi"
-OrbiAds : [applique les garde-fous] → Aperçu prêt. Confirmer la publication ?
-```
+L'image en haut de cette page montre l'échange complet. En résumé :
+
+1. **Vous demandez :** *« Prépare la campagne Soldes d'hiver pour Maison Lorme, du 6 janvier au 2 février, en France, sur le bloc Accueil. 100 000 impressions par format, CPM 4,50 €. »*
+2. **OrbiAds montre un aperçu :** il vérifie les disponibilités de chaque format, prévient que le 320×50 manquera sans doute son objectif et donne le coût. Rien n'existe encore dans votre réseau.
+3. **Vous confirmez.** OrbiAds crée l'ordre en brouillon et renvoie les liens d'aperçu. La campagne ne diffuse qu'une fois l'ordre approuvé.
+
+<sub>L'annonceur et les chiffres sont fictifs.</sub>
 
 Pas de scripts. Pas de clés d'API complexes à gérer. Pas de changement d'onglet permanent.
+
+---
+
+## Envoyer des créations : assistant ou CLI ?
+
+Tout dépend de l'endroit où se trouve la création. Un assistant transmet du texte à OrbiAds par MCP : une adresse ou un tag passe, un fichier de votre disque non. C'est pour lui que la CLI existe.
+
+| Votre création est… | Utilisez | Exemple |
+| --- | --- | --- |
+| Un tag ou une redirection | Votre assistant | *« Crée le créatif "Lorme 728x90" pour l'annonceur 5012345678 avec cette redirection CM360 : … »* |
+| En ligne : cloud, CDN ou serveur de l'agence | Votre assistant | *« Crée la campagne Lorme avec ces trois images : »* suivi des adresses |
+| Un fichier sur votre ordinateur | La CLI | Voir ci-dessous |
+
+**Un dossier de ZIP HTML5 reçus par e-mail :**
+
+```bash
+for f in lorme-*-300x250.zip; do
+  orbiads --yes creatives upload "$f" \
+    --name "${f%.zip}" \
+    --advertiser-id 5012345678 \
+    --size 300x250
+done
+```
+
+Lancez d'abord la commande avec `--dry-run` à la place de `--yes` : rien n'est envoyé.
+
+- **Plusieurs créations par URL :** dans une campagne, OrbiAds télécharge toutes les images, montre un seul aperçu et attend une seule confirmation. Hors campagne, vous les confirmez une par une.
+- **Tracking :** donnez le pixel d'impression, le suivi du clic HTML5 ou les événements vidéo et audio avec la création, ou ajoutez-les plus tard sans la renvoyer.
+- **Pourquoi ne pas joindre le fichier à la conversation ?** L'assistant devrait le recopier en texte. Une image de 1 Mo représente environ 1,4 million de caractères.
+
+Formats et tailles acceptés : [orbiads.com/fr/docs/upload-creatives](https://orbiads.com/fr/docs/upload-creatives)
 
 ---
 
@@ -289,7 +323,7 @@ Cliquez sur un domaine pour déplier la liste des outils inclus :
 *   `audit` — Rechercher dans les journaux d'audit et lire l'historique des modifications GAM (`list_change_events` / `get_change_event` : événements de modification natifs de GAM sur le réseau actif, lecture seule).
 </details>
 
-> Consultez la matrice complète dans [`docs/tool-matrix/README.md`](./docs/tool-matrix/README.md) pour connaître les coûts exacts, les permissions d'écriture et les paramètres pour les 496 actions.
+> Consultez la matrice complète dans [`docs/tool-matrix/README.md`](./docs/tool-matrix/README.md) pour connaître les coûts exacts, les permissions d'écriture et les paramètres pour les 518 actions.
 
 ---
 
