@@ -23,7 +23,7 @@ _Parent audiences tool for the Epic 68.2 catalogue refactor batch._
 - **Surfaces:** MCP ✅ · CLI 5/8 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 5 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 5 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
@@ -75,7 +75,7 @@ _Parent inventory tool for Story 68.6._
 - **Surfaces:** MCP ✅ · CLI 11/15 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 10 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 10 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ _Parent placements tool for Story 68.6._
 - **Surfaces:** MCP ✅ · CLI 4/6 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 4 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 4 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
@@ -122,7 +122,7 @@ _Parent targeting tool for Story 68.6._
 - **Surfaces:** MCP ✅ · CLI 18/28 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 21 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 21 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|

@@ -15,7 +15,7 @@ Single-source-of-truth catalogue of OrbiAds MCP parent tools, with their sub-act
 - **38 parent tools** (catalogue refactor cible Epic 68 / 76)
 - **11 standalone tools** (non-parent / non-deprecated: auth, jobs, etc.)
 - **49 tools total** exposed via MCP (38 parents + 11 standalone), covering **518 GAM operations**
-- _244 legacy child wrappers_ remain as **soft-deprecated** aliases (scheduled for sunset, Epic 68.4) — hidden at runtime, not counted in the totals above; see legacy mapping
+- _244 older tool names_ were **removed** and can no longer be called; they are not counted in the totals above; see legacy mapping
 
 ## Parent tools — overview
 
@@ -97,7 +97,7 @@ _Parent audiences tool for the Epic 68.2 catalogue refactor batch._
 
 **Server-side implementation:** `audiences.py` · **Actions:** 8 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 5 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 5 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -116,7 +116,7 @@ _Parent audit tool: OrbiAds audit journal + GAM change history (read-only)._
 
 **Server-side implementation:** `audit.py` · **Actions:** 3 · **Mode:** read-only
 
-**Legacy wrappers:** 1 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 1 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -130,7 +130,7 @@ _OrbiAds audit suite — single entry point for audit sub-actions._
 
 **Server-side implementation:** `audit_skill.py` · **Actions:** 8 · **Mode:** read-only
 
-**Legacy wrappers:** 2 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 2 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -149,7 +149,7 @@ _Parent billing tool for the Epic 68.5 catalogue refactor batch._
 
 **Server-side implementation:** `billing.py` · **Actions:** 2 · **Mode:** read-only
 
-**Legacy wrappers:** 2 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 2 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -191,7 +191,7 @@ _Parent campaign tool for deployment, update, rollback, and lifecycle orchestrat
 
 **Server-side implementation:** `campaign_ops.py` · **Actions:** 16 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 13 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 13 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -218,7 +218,7 @@ _Companies dispatcher — single entry point for advertisers, agencies, contacts
 
 **Server-side implementation:** `advertisers.py` · **Actions:** 23 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 12 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 12 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -252,7 +252,7 @@ _Parent creative asset tool for upload/create/compress/transcode actions._
 
 **Server-side implementation:** `creatives.py` · **Actions:** 22 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 18 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 18 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -285,7 +285,7 @@ _Parent creative QA tool for Story 68.6._
 
 **Server-side implementation:** `creative_qa.py` · **Actions:** 7 · **Mode:** read-only
 
-**Legacy wrappers:** 7 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 7 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -325,7 +325,7 @@ _Parent creatives tool for the Epic 68.7d catalogue refactor batch._
 
 **Server-side implementation:** `creatives.py` · **Actions:** 34 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 27 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 27 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -393,7 +393,7 @@ _Parent MCP tool for PMP, PG/PD proposal authoring, and ADCP deal flows._
 
 **Server-side implementation:** `deals.py` · **Actions:** 41 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 29 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 29 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -533,7 +533,7 @@ _Parent gam_features tool for the Epic 68.5 catalogue refactor batch._
 
 **Server-side implementation:** `gam_features.py` · **Actions:** 3 · **Mode:** read-only
 
-**Legacy wrappers:** 3 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 3 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -560,7 +560,7 @@ _Parent inventory tool for Story 68.6._
 
 **Server-side implementation:** `inventory.py` · **Actions:** 15 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 10 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 10 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -586,7 +586,7 @@ _Parent jobs tool for the Epic 68.2 catalogue refactor batch._
 
 **Server-side implementation:** `jobs.py` · **Actions:** 3 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 3 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 3 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -600,7 +600,7 @@ _Parent line_items tool for non-lifecycle Line Item operations._
 
 **Server-side implementation:** `line_items.py` · **Actions:** 19 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 16 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 16 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -664,7 +664,7 @@ _Parent network tool for the Epic 68.5 catalogue refactor batch._
 
 **Server-side implementation:** `network.py` · **Actions:** 6 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 4 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 4 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -681,7 +681,7 @@ _Parent orders tool for non-lifecycle Order operations._
 
 **Server-side implementation:** `orders.py` · **Actions:** 11 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 11 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 11 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -703,7 +703,7 @@ _Parent placements tool for Story 68.6._
 
 **Server-side implementation:** `placements.py` · **Actions:** 6 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 4 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 4 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -720,7 +720,7 @@ _Parent pql tool for the Epic 68.2 catalogue refactor batch._
 
 **Server-side implementation:** `pql.py` · **Actions:** 3 · **Mode:** read-only
 
-**Legacy wrappers:** 1 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 1 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -749,7 +749,7 @@ _Parent preview tool for the Epic 68.2 catalogue refactor batch._
 
 **Server-side implementation:** `preview.py` · **Actions:** 3 · **Mode:** read-only
 
-**Legacy wrappers:** 3 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 3 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -779,7 +779,7 @@ _Parent products tool for the Epic 68.8 catalogue refactor batch._
 
 **Server-side implementation:** `products.py` · **Actions:** 7 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 12 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 12 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -797,7 +797,7 @@ _Parent reporting tool for the Epic 68.7b catalogue refactor batch._
 
 **Server-side implementation:** `reporting.py` · **Actions:** 33 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 31 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 31 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -841,7 +841,7 @@ _Parent settings tool for the Epic 68.1 catalogue refactor POC._
 
 **Server-side implementation:** `settings.py` · **Actions:** 26 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 9 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 9 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -878,7 +878,7 @@ _Parent targeting tool for Story 68.6._
 
 **Server-side implementation:** `targeting.py` · **Actions:** 28 · **Mode:** mixed (read + write)
 
-**Legacy wrappers:** 21 deprecated child tool(s) still in catalogue and routing to this parent — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
+**Removed tools:** this parent replaces 21 older tool name(s), which can no longer be called — see [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost (credits) | Access | Confirmation token? |
 |---|---|---|---|
@@ -977,6 +977,6 @@ Tools that are neither parents nor deprecated wrappers (auth flow, async jobs, i
 
 ## See also
 
-- [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md) — the 244 legacy wrappers and their parent dispatch targets
+- [`_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md) — the 244 removed tool names and the parent actions that replace them
 - [`cli/parity-matrix.json`](../../cli/parity-matrix.json) — CLI command coverage per MCP tool
 - [`.claude-plugin/plugin.json`](../../.claude-plugin/plugin.json) — Claude Code plugin manifest

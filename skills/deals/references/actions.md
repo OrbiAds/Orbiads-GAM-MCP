@@ -42,7 +42,7 @@ _Companies dispatcher — single entry point for advertisers, agencies, contacts
 - **Surfaces:** MCP ✅ · CLI 18/23 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 12 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 12 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ _Parent MCP tool for PMP, PG/PD proposal authoring, and ADCP deal flows._
 - **Surfaces:** MCP ✅ · CLI 24/41 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 29 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 29 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
@@ -192,7 +192,7 @@ _Parent products tool for the Epic 68.8 catalogue refactor batch._
 - **Surfaces:** MCP ✅ · CLI 5/7 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 12 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 12 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|

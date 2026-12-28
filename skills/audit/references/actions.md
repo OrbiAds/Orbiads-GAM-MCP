@@ -23,7 +23,7 @@ _Parent audit tool: OrbiAds audit journal + GAM change history (read-only)._
 - **Surfaces:** MCP ✅ · CLI 3/3 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 1 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 1 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@ _OrbiAds audit suite — single entry point for audit sub-actions._
 - **Surfaces:** MCP ✅ · CLI 0/8 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 2 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 2 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ _Parent billing tool for the Epic 68.5 catalogue refactor batch._
 - **Surfaces:** MCP ✅ · CLI 2/2 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 2 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 2 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|

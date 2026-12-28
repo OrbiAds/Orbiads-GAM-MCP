@@ -260,7 +260,7 @@ into the skill body under a `## Safety Contract` heading:
 - NEVER retry a failed write more than 2 times. GAM SOAP writes are NOT
   idempotent; a blind retry can double-create. Surface the error instead.
 - Surface error codes as-is: CONFIRMATION_REQUIRED, IDEMPOTENCY_KEY_MISMATCH,
-  BILLING_OVERDUE, SERVICE_UNAVAILABLE, DEPRECATED_TOOL — they are meaningful.
+  BILLING_OVERDUE, SERVICE_UNAVAILABLE — they are meaningful.
 - These rules are IDENTICAL on the MCP and CLI surfaces.
 ```
 

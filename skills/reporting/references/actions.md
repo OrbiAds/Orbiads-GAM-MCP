@@ -42,7 +42,7 @@ _Parent pql tool for the Epic 68.2 catalogue refactor batch._
 - **Surfaces:** MCP ✅ · CLI 1/3 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 1 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 1 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ _Parent preview tool for the Epic 68.2 catalogue refactor batch._
 - **Surfaces:** MCP ✅ · CLI 3/3 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 3 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 3 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|
@@ -74,7 +74,7 @@ _Parent reporting tool for the Epic 68.7b catalogue refactor batch._
 - **Surfaces:** MCP ✅ · CLI 32/33 actions
 - **Reference:** see the public [tool matrix](../../../docs/tool-matrix/README.md) for parameter schemas.
 
-> **Legacy wrappers:** 31 pre-refactor child tool(s) still route to this parent. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
+> **Removed tools:** this parent replaces 31 older tool name(s), which can no longer be called. See [`legacy-tool-mapping.md`](../../../_docs/legacy-tool-mapping.md).
 
 | Action | Cost | Write? | Confirmation token | CLI |
 |---|---|---|---|---|

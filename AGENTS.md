@@ -5,7 +5,7 @@
 
 OrbiAds is a **Google Ad Manager (GAM) copilot for AI agents**. It exposes the entire GAM operations surface (campaigns, inventory, creatives, reporting, audits, deals, billing) through two equivalent transports — a hosted MCP server (`https://orbiads.com/mcp`) and a Python CLI (`pip install orbiads-cli`) — both protected by the same per-tenant billing guard, confirmation tokens, and audit log.
 
-The catalogue is organized **parent>child** (parent tools dispatching hundreds of operations via an `action` discriminator — see [`docs/tool-matrix/README.md`](./docs/tool-matrix/README.md) for current counts). New integrations should call the parent tools; the legacy child names remain available as soft-deprecated wrappers.
+The catalogue is organized **parent>child** (parent tools dispatching hundreds of operations via an `action` discriminator — see [`docs/tool-matrix/README.md`](./docs/tool-matrix/README.md) for current counts). Call the parent tools only: the older child tool names were removed and return `Unknown tool`.
 
 ---
 
@@ -235,14 +235,14 @@ orbiads-gam-mcp/                       # this repo (public mirror of orbiads/ su
 - **`CONFIRMATION_REQUIRED`** — a guarded write was executed without its token. Show the preview to the user, capture their consent, then re-call with the `confirmationToken`.
 - **`IDEMPOTENCY_KEY_MISMATCH`** — the payload changed between preview and execute. Re-run preview to get a fresh token.
 - **`BILLING_OVERDUE`** — the tenant is past due. Direct them to <https://orbiads.com/billing>.
-- **`DEPRECATED_TOOL`** — info-level, not an error. Old child names still work; agent should plan migration to the parent>child form per [`_docs/legacy-tool-mapping.md`](./_docs/legacy-tool-mapping.md).
+- **`Unknown tool`** — the call uses a tool name that was removed. Find the parent tool and action that replace it in [`_docs/legacy-tool-mapping.md`](./_docs/legacy-tool-mapping.md), then call those.
 
 ---
 
 ## Where to look for more
 
 - **Tool catalogue + costs** — [`docs/tool-matrix/README.md`](./docs/tool-matrix/README.md) (generated, source of truth)
-- **Legacy migration** — [`_docs/legacy-tool-mapping.md`](./_docs/legacy-tool-mapping.md) (deprecated wrappers → parent tools)
+- **Legacy migration** — [`_docs/legacy-tool-mapping.md`](./_docs/legacy-tool-mapping.md) (removed tool names → parent tools)
 - **CLI commands** — [`cli/PARITY.md`](./cli/PARITY.md)
 - **Install guides per tool** — [`docs/install/`](./docs/install/) (Claude, Cursor, Codex, Gemini)
 - **Examples by use case** — [`examples/`](./examples/)

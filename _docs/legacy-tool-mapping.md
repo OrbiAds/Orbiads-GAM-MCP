@@ -6,13 +6,13 @@
 
 # Legacy Tool Mapping — OrbiAds MCP Catalogue
 
-OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools to a parent>child design with 38 parent tools. The 244 pre-refactor child tools are kept as **soft-deprecated wrappers, scheduled for sunset (Epic 68.4)** — they route to their parent and emit a `deprecated_tool_called` analytics event on use. They are hidden at runtime and are **not counted** as part of the public tool/operation surface (which is the parent + standalone tools only).
+OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools to a parent>child design with 38 parent tools. The 244 pre-refactor child tools were **removed from the MCP server**: calling one of these names returns an `Unknown tool` error.
 
-**Migration recommendation:** Update integrations to call the parent tool with `action: <child_name>` instead. Schedule: parents stable from Epic 68 (2026 Q2). Sunset of legacy wrappers TBD per usage telemetry.
+**If your integration still uses an old name:** find it below, then call the parent tool with the replacement action.
 
 ## Replacement summary
 
-| Parent tool | Legacy wrappers count |
+| Parent tool | Removed tools |
 |---|---|
 | `audiences` | 5 |
 | `audit` | 1 |
@@ -40,9 +40,9 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 
 ## Detailed mapping
 
-### → `audiences` (5 legacy wrappers)
+### → `audiences` (5 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `create_audience_segment` | `create_audience_segment` | `audiences.py` |
 | `get_audience_segment` | `get_audience_segment` | `audiences.py` |
@@ -50,29 +50,29 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `perform_audience_segment_action` | `perform_audience_segment_action` | `audiences.py` |
 | `update_audience_segment` | `update_audience_segment` | `audiences.py` |
 
-### → `audit` (1 legacy wrappers)
+### → `audit` (1 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `query_audit_log` | `query_audit_log` | `audit.py` |
 
-### → `audit_skill` (2 legacy wrappers)
+### → `audit_skill` (2 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `audit_skill_estimate_cost` | `estimate_cost` | `audit_estimator.py` |
 | `export_authoring_audit` | `export_authoring` | `export_authoring_audit.py` |
 
-### → `billing` (2 legacy wrappers)
+### → `billing` (2 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `get_credit_balance` | `get_credit_balance` | `billing.py` |
 | `list_transactions` | `list_transactions` | `billing.py` |
 
-### → `campaign` (13 legacy wrappers)
+### → `campaign` (13 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `archive_campaign` | `archive` | `campaign_ops.py` |
 | `archive_eligible_campaigns` | `archive_eligible` | `campaign_ops.py` |
@@ -88,9 +88,9 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `rollback_resources` | `rollback` | `campaign_ops.py` |
 | `update_campaign` | `update` | `campaign_ops.py` |
 
-### → `companies` (12 legacy wrappers)
+### → `companies` (12 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `create_advertiser` | `advertisers.create` | `advertisers.py` |
 | `create_agency` | `agencies.create` | `advertisers.py` |
@@ -105,9 +105,9 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `update_agency` | `agencies.update` | `advertisers.py` |
 | `update_contact` | `contacts.update` | `orders.py` |
 
-### → `creative_assets` (18 legacy wrappers)
+### → `creative_assets` (18 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `bulk_upload_creatives` | `bulk_upload` | `creatives.py` |
 | `compress_image_creative` | `compress_image` | `creatives.py` |
@@ -128,9 +128,9 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `upload_creative_from_url` | `upload_from_url` | `creatives.py` |
 | `upload_html5_zip_creative` | `upload_html5_zip` | `creatives.py` |
 
-### → `creative_qa` (7 legacy wrappers)
+### → `creative_qa` (7 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `audit_creative_tracking` | `audit_creative_tracking` | `creative_qa.py` |
 | `audit_order_tracking` | `audit_order_tracking` | `creative_qa.py` |
@@ -140,9 +140,9 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `validate_creative_ssl_batch` | `validate_creative_ssl_batch` | `creative_qa.py` |
 | `validate_tag_snippet` | `validate_tag_snippet` | `creative_qa.py` |
 
-### → `creatives` (27 legacy wrappers)
+### → `creatives` (27 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `archive_creative` | `archive_creative` | `creatives.py` |
 | `archive_native_style` | `archive_native_style` | `creatives.py` |
@@ -172,9 +172,9 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `update_lica` | `update_lica` | `creatives.py` |
 | `update_native_style` | `update_native_style` | `creatives.py` |
 
-### → `deals` (29 legacy wrappers)
+### → `deals` (29 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `archive_proposal` | `archive_proposal` | `deals.py` |
 | `archive_proposal_line_items` | `archive_proposal_line_items` | `deals.py` |
@@ -206,17 +206,17 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `update_proposal_line_items` | `update_proposal_line_items` | `deals.py` |
 | `validate_adcp_request` | `adcp_validate` | `adcp.py` |
 
-### → `gam_features` (3 legacy wrappers)
+### → `gam_features` (3 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `get_gam_features` | `get_gam_features` | `gam_features.py` |
 | `probe_gam_features` | `probe_gam_features` | `gam_features.py` |
 | `refresh_gam_features` | `refresh_gam_features` | `gam_features.py` |
 
-### → `inventory` (10 legacy wrappers)
+### → `inventory` (10 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `archive_inactive_ad_units` | `archive_inactive_ad_units` | `inventory.py` |
 | `audit_inventory` | `audit_inventory` | `inventory.py` |
@@ -229,17 +229,17 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `list_ad_unit_sizes` | `list_ad_unit_sizes` | `inventory.py` |
 | `push_inventory_blueprint` | `push_inventory_blueprint` | `inventory.py` |
 
-### → `jobs` (3 legacy wrappers)
+### → `jobs` (3 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `duplicate_job` | `duplicate_job` | `jobs.py` |
 | `get_job` | `get_job` | `jobs.py` |
 | `list_jobs` | `list_jobs` | `jobs.py` |
 
-### → `line_items` (16 legacy wrappers)
+### → `line_items` (16 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `activate_line_items` | `activate_batch` | `line_items.py` |
 | `approve_line_item` | `approve` | `line_items.py` |
@@ -258,18 +258,18 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `update_line_item_targeting` | `update_targeting` | `line_items.py` |
 | `verify_line_item_setup` | `verify` | `line_items.py` |
 
-### → `network` (4 legacy wrappers)
+### → `network` (4 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `get_network_info` | `get_network_info` | `network.py` |
 | `list_accessible_networks` | `list_accessible_networks` | `network.py` |
 | `switch_network` | `switch_network` | `network.py` |
 | `update_network` | `update_network` | `network.py` |
 
-### → `orders` (11 legacy wrappers)
+### → `orders` (11 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `approve_order` | `approve` | `orders.py` |
 | `archive_order` | `archive` | `orders.py` |
@@ -283,32 +283,32 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `update_order` | `update` | `orders.py` |
 | `verify_order_setup` | `verify_setup` | `orders.py` |
 
-### → `placements` (4 legacy wrappers)
+### → `placements` (4 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `archive_placement` | `archive_placement` | `placements.py` |
 | `create_placement` | `create_placement` | `placements.py` |
 | `list_placements` | `list_placements` | `placements.py` |
 | `update_placement` | `update_placement` | `placements.py` |
 
-### → `pql` (1 legacy wrappers)
+### → `pql` (1 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `run_pql_query` | `run_query` | `pql.py` |
 
-### → `preview` (3 legacy wrappers)
+### → `preview` (3 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `check_creative_coverage` | `check_creative_coverage` | `preview.py` |
 | `get_campaign_preview_urls` | `get_campaign_preview_urls` | `preview.py` |
 | `get_preview_urls` | `get_preview_urls` | `preview.py` |
 
-### → `products` (12 legacy wrappers)
+### → `products` (12 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `archive_product` | `archive` | `products.py` |
 | `create_premium_rate` | `pricing_create_premium_rate` | `pricing.py` |
@@ -323,9 +323,9 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `update_premium_rate` | `pricing_update_premium_rate` | `pricing.py` |
 | `update_product` | `update` | `products.py` |
 
-### → `reporting` (31 legacy wrappers)
+### → `reporting` (31 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `check_budget_alerts` | `check_budget_alerts` | `reporting.py` |
 | `check_delivery_status` | `check_delivery_status` | `reporting.py` |
@@ -359,9 +359,9 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `update_gam_report` | `update_gam_report` | `reporting.py` |
 | `update_report_template` | `update_report_template` | `reporting.py` |
 
-### → `settings` (9 legacy wrappers)
+### → `settings` (9 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `create_preset` | `create_preset` | `settings.py` |
 | `delete_preset` | `delete_preset` | `settings.py` |
@@ -373,9 +373,9 @@ OrbiAds Epic 68 / 76 refactored the MCP catalogue from a flat list of ~270 tools
 | `update_naming_conventions` | `update_naming_conventions` | `settings.py` |
 | `update_tenant_settings` | `update_tenant_settings` | `settings.py` |
 
-### → `targeting` (21 legacy wrappers)
+### → `targeting` (21 removed tools)
 
-| Legacy tool | Replacement action | Module |
+| Removed tool | Replacement action | Module |
 |---|---|---|
 | `archive_ad_unit` | `archive_ad_unit` | `targeting.py` |
 | `create_custom_targeting_key` | `create_custom_targeting_key` | `targeting.py` |

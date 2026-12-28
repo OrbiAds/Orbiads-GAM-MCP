@@ -38,7 +38,7 @@ every recommendation in real network state.
 
 For the complete catalogue with every action's cost and write-status, see
 [`../../docs/tool-matrix/README.md`](../../docs/tool-matrix/README.md).
-For deprecated tool migration, see
+For the replacement of a removed tool name, see
 [`../../_docs/legacy-tool-mapping.md`](../../_docs/legacy-tool-mapping.md).
 
 ---
