@@ -35,22 +35,22 @@ Official reference: <https://developers.openai.com/codex/skills>
 
 ## Step 2 — Add the MCP server (the tools)
 
-Codex stores MCP servers in `~/.codex/config.toml` (or `.codex/config.toml` per project),
-in **TOML** — not a `.mcp.json`:
+```bash
+codex mcp add orbiads --url https://orbiads.com/mcp
+```
+
+Codex detects OAuth and opens your browser: choose the Google account you use for OrbiAds. To sign
+in again later, run `codex mcp login orbiads`. Tested with codex-cli 0.138.0.
+
+The command writes this to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.orbiads]
 url = "https://orbiads.com/mcp"
 ```
 
-Then authenticate (Codex supports OAuth for remote MCP servers):
-
-```bash
-codex mcp login orbiads
-```
-
-> Note: on some Codex versions, remote streamable-HTTP MCP requires enabling
-> `experimental_use_rmcp_client`. See <https://developers.openai.com/codex/mcp>.
+In the ChatGPT desktop app: **Settings → MCP servers → Add server**, choose **Streamable HTTP**,
+paste the address, save, click **Restart**, then **Authenticate**.
 
 ---
 
