@@ -6,35 +6,33 @@ OrbiAds is a **skill for ChatGPT** — it connects ChatGPT to your Google Ad Man
 
 - An OrbiAds account — [sign up free at orbiads.com](https://orbiads.com) (5 credits, no card required)
 - Your GAM account connected in the OrbiAds dashboard
-- **ChatGPT Pro** subscription
-- Developer Mode enabled
+- **ChatGPT Business, Enterprise or Edu**, on the web. OpenAI does not list Free, Plus or Pro for custom MCP servers
+- An admin or owner role; on Enterprise and Edu, a member allowed by an admin can also add it
 
 ---
 
-## Step 1 — Enable Developer Mode
+## Step 1 — Add the server
 
-Go to **ChatGPT → Settings → Beta features** and enable **Developer Mode**.
+1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins)
+2. Click **+**, then **Add custom MCP server**
+3. Enter the name `OrbiAds`, paste `https://orbiads.com/mcp` under **Connection** and choose OAuth
+4. Read and accept ChatGPT's warning, then choose **Create as a plugin**
 
----
-
-## Step 2 — Create the connector
-
-1. Go to **Settings → Connectors → Create connector**
-2. Fill in:
-
-| Field | Value |
-| --- | --- |
-| Name | `OrbiAds` |
-| Description | `Google Ad Manager AdOps skill — inventory, trafficking, forecast, reporting` |
-| MCP URL | `https://orbiads.com/mcp` |
-
-3. Click **Save**
+Developer Mode is not needed.
 
 ---
 
-## Step 3 — Authenticate
+## Step 2 — Sign in
 
-ChatGPT redirects you to the OrbiAds OAuth flow. Sign in with the Google account that has access to your GAM network.
+Sign in with the Google account you use for OrbiAds.
+
+---
+
+## Step 3 — Use it in a chat
+
+Install the plugin, open a new chat, type `@` and choose OrbiAds.
+
+Steps checked against [OpenAI's documentation](https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-connectors-in-chatgpt-beta) on December 29, 2026.
 
 ---
 

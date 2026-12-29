@@ -2,12 +2,11 @@
 
 OrbiAds is a **skill for Claude** — it gives Claude direct access to your Google Ad Manager account via MCP.
 
-Three installation modes depending on which Claude product you use:
+Two installation modes depending on which Claude product you use:
 
 | Product | Mode |
 | --- | --- |
-| **Claude Desktop** (macOS / Windows) | MCP server in config file |
-| **claude.ai** (web, Pro / Team) | MCP server in Integrations settings |
+| **claude.ai and Claude Desktop** (all plans) | Custom connector |
 | **Claude Code** (CLI) | `install.sh` script or one-line command |
 
 ## Prerequisites
@@ -17,57 +16,23 @@ Three installation modes depending on which Claude product you use:
 
 ---
 
-## Claude Desktop
+## claude.ai and Claude Desktop
 
-### Step 1 — Find your config file
+1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors)
+2. Choose **Add**, then **Add custom connector**
+3. Paste `https://orbiads.com/mcp` and click **Continue**. Keep the sign-in method Claude detected, then click **Add**
+4. Click **Connect** and choose the Google account you use for OrbiAds
+5. In a chat, click **+**, then **Connectors**, and turn OrbiAds on
+6. Test: *"Connect to my GAM account"*
 
-| OS | Path |
-| --- | --- |
-| macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
-| Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
+The connector belongs to your Claude account: added on the web, it also works in Claude Desktop.
+Do not add OrbiAds to `claude_desktop_config.json`, which is for local servers.
 
-Open it with any text editor.
+- **Free** plan: one custom connector.
+- **Team and Enterprise**: an owner first adds it in **Organization settings → Connectors**, then
+  each member clicks **Connect**.
 
-### Step 2 — Add OrbiAds
-
-Add the `orbiads` entry inside `mcpServers`:
-
-```json
-{
-  "mcpServers": {
-    "orbiads": {
-      "type": "http",
-      "url": "https://orbiads.com/mcp"
-    }
-  }
-}
-```
-
-If you already have other MCP servers, add the `orbiads` block inside the existing `mcpServers` object.
-
-### Step 3 — Restart Claude Desktop
-
-Quit and reopen. The OrbiAds tools load automatically.
-
-### Step 4 — Authenticate
-
-On first use, Claude opens a browser to complete the OAuth flow with your OrbiAds account.
-
-### Step 5 — Test
-
-> *"Connect to my GAM account"*
-
-Claude should confirm your tenant and list your GAM networks.
-
----
-
-## claude.ai (web)
-
-1. Go to **Settings → Integrations**
-2. Click **Add MCP server**
-3. Enter: `https://orbiads.com/mcp`
-4. Complete the OAuth flow when prompted
-5. Test: *"Connect to my GAM account"*
+Steps checked against [Claude's documentation](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp) on December 29, 2026.
 
 ---
 

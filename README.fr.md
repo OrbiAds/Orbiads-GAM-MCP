@@ -136,19 +136,9 @@ OrbiAds propose trois niveaux d'intégration selon votre environnement.
 
 ### 1. Serveur MCP (Sans installation - ChatGPT, Gemini, Claude Desktop)
 Connectez votre assistant IA à notre serveur hébergé via le protocole Model Context Protocol :
-- **Claude Desktop** : Ajoutez ceci dans votre fichier `claude_desktop_config.json` :
-  ```json
-  {
-    "mcpServers": {
-      "orbiads": {
-        "type": "http",
-        "url": "https://orbiads.com/mcp"
-      }
-    }
-  }
-  ```
-- **Gemini / AI Studio** : Allez dans Outils → Configuration MCP → Ajouter `https://orbiads.com/mcp`
-- **ChatGPT** : Allez dans Paramètres → Connecteurs → Créer connecteur → URL MCP : `https://orbiads.com/mcp`
+- **Claude (web et Desktop)** : Ouvrez `claude.ai/customize/connectors` → **Add** → **Add custom connector** → collez `https://orbiads.com/mcp`
+- **Gemini CLI** : `gemini mcp add --transport http orbiads https://orbiads.com/mcp`, puis `/mcp auth orbiads`
+- **ChatGPT (Business, Enterprise, Edu)** : Ouvrez `chatgpt.com/plugins` → **+** → **Add custom MCP server** → collez `https://orbiads.com/mcp`
 - **GLAMA / Registre MCP** : Accédez, testez et connectez le serveur directement dans votre navigateur via [glama.ai/mcp/servers/OrbiAds/Orbiads-GAM-MCP](https://glama.ai/mcp/servers/OrbiAds/Orbiads-GAM-MCP)
 - **Autres environnements (Cursor, Codex, Warp)** : Ajoutez l'endpoint `https://orbiads.com/mcp` à vos configurations et copiez [`AGENTS.md`](./AGENTS.md) à la racine de votre projet.
 

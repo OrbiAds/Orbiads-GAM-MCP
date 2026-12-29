@@ -3,6 +3,10 @@
 OrbiAds gives the Gemini CLI access to your Google Ad Manager account through
 **Agent Skills** (the working method) + a **remote MCP server** (the tools).
 
+> Since June 18, 2026, Gemini CLI is reserved for Gemini Code Assist Standard and Enterprise, and
+> for paid API or Vertex AI keys. With a free, Google AI Pro or Ultra account, use Antigravity:
+> `agy mcp add orbiads https://orbiads.com/mcp`, then `/mcp` and **Authenticate**.
+
 ## Prerequisites
 
 - An OrbiAds account — [sign up free at orbiads.com](https://orbiads.com) (5 credits, no card required)

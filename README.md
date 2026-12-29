@@ -136,19 +136,9 @@ OrbiAds offers three integration pathways depending on your environment.
 
 ### 1. Zero-Install MCP Server (ChatGPT, Gemini, Claude Desktop)
 Connect your AI assistant to our hosted server using the Model Context Protocol:
-- **Claude Desktop**: Add this to your `claude_desktop_config.json`:
-  ```json
-  {
-    "mcpServers": {
-      "orbiads": {
-        "type": "http",
-        "url": "https://orbiads.com/mcp"
-      }
-    }
-  }
-  ```
-- **Gemini / AI Studio**: Go to Tools → MCP configuration → Add `https://orbiads.com/mcp`
-- **ChatGPT**: Go to Settings → Connectors → Add connector → MCP URL: `https://orbiads.com/mcp`
+- **Claude (web and Desktop)**: Open `claude.ai/customize/connectors` → **Add** → **Add custom connector** → paste `https://orbiads.com/mcp`
+- **Gemini CLI**: `gemini mcp add --transport http orbiads https://orbiads.com/mcp`, then `/mcp auth orbiads`
+- **ChatGPT (Business, Enterprise, Edu)**: Open `chatgpt.com/plugins` → **+** → **Add custom MCP server** → paste `https://orbiads.com/mcp`
 - **GLAMA / MCP Registry**: Access, test, and connect the server directly in your browser via [glama.ai/mcp/servers/OrbiAds/Orbiads-GAM-MCP](https://glama.ai/mcp/servers/OrbiAds/Orbiads-GAM-MCP)
 - **Other environments (Cursor, Codex, Warp)**: Add the `https://orbiads.com/mcp` endpoint to your configuration and copy [`AGENTS.md`](./AGENTS.md) to your project root.
 
