@@ -10,7 +10,7 @@ Google Ad Manager from the command line. Deploy campaigns, check inventory, run 
 [PyPI](https://pypi.org/project/orbiads-cli/).
 
 **2.0.0 — breaking change:** outside a terminal, every write now needs `--yes`; without it the
-command writes nothing and exits with code 7. See [Writes](#writes---yes-and-exit-codes).
+command writes nothing and exits with code 7. See [Coming from 1.x](#coming-from-1x).
 
 ---
 
@@ -34,6 +34,33 @@ orbiads --version
 ```
 
 > **`command not found`?** See [Troubleshooting](#troubleshooting) below.
+
+---
+
+## Update
+
+```bash
+pipx upgrade orbiads-cli              # installed with pipx
+pip install --upgrade orbiads-cli     # installed with pip
+orbiads --version                     # check the result
+```
+
+Your sign-in and settings are kept. Installed from the repository? Run `git pull`, then
+`./install.sh cli` again.
+
+### Coming from 1.x
+
+2.0.0 can stop a script that worked with 1.x. Check these points before updating a server or a CI job:
+
+| In 1.x | Since 2.0.0 |
+|---|---|
+| Some writes ran in a script without confirmation | Every write needs `--yes` outside a terminal; without it nothing is written and the exit code is 7 |
+| `orbiads config set --network-code <code>` | Removed. Use `orbiads network switch --network-code <code> --yes` |
+| `orbiads live-stream …` | Removed: Google withdrew ad breaks from its API |
+| `orbiads line-items update-targeting` | No longer available from the CLI: use the MCP server |
+| `orbiads prebid` amounts in EUR by default | The currency of the network by default; set it with `--currency` |
+
+To stay on the previous version for now: `pip install "orbiads-cli<2"`.
 
 ---
 
@@ -212,7 +239,7 @@ The Python scripts directory is not in your PATH.
 
 **Quick fix (any OS):**
 ```bash
-python -m orbiads_cli --version
+python -c "from orbiads_cli.main import app; app()" --version
 ```
 
 **Permanent fix — use pipx (recommended):**
@@ -229,7 +256,7 @@ pipx install orbiads-cli
 |----|---------|
 | **macOS** | `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc` |
 | **Linux** | `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc` |
-| **Windows** | In PowerShell (admin): `[Environment]::SetEnvironmentVariable('PATH', $env:PATH + ';' + (python -c "import sysconfig; print(sysconfig.get_path('scripts'))"), 'User')` |
+| **Windows** | In PowerShell (no admin needed): `$p = python -c "import sysconfig; print(sysconfig.get_path('scripts'))"; [Environment]::SetEnvironmentVariable('PATH', [Environment]::GetEnvironmentVariable('PATH', 'User') + ";$p", 'User')` |
 
 ### `Authentication failed`
 

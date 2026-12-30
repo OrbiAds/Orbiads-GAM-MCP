@@ -174,8 +174,8 @@ _install_cli_binary() {
       MINGW*|MSYS*|CYGWIN*|Windows*)
         local win_path
         win_path="$(python -c 'import sysconfig; print(sysconfig.get_path("scripts"))' 2>/dev/null || echo '%APPDATA%\Python\Python3xx\Scripts')"
-        echo "  Windows — add to PATH (run in PowerShell as admin):"
-        echo "    [Environment]::SetEnvironmentVariable('PATH', \$env:PATH + ';$win_path', 'User')"
+        echo "  Windows — add to PATH (run in PowerShell, no admin needed):"
+        echo "    [Environment]::SetEnvironmentVariable('PATH', [Environment]::GetEnvironmentVariable('PATH', 'User') + ';$win_path', 'User')"
         echo ""
         echo "  Or install with pipx (handles PATH automatically):"
         echo "    pip install pipx && pipx ensurepath && pipx install $cli_dir"
@@ -195,7 +195,7 @@ _install_cli_binary() {
     esac
     echo ""
     echo "  Workaround (no PATH change):"
-    echo "    python -m orbiads_cli --version"
+    echo "    python -c \"from orbiads_cli.main import app; app()\" --version"
     echo ""
   fi
 }

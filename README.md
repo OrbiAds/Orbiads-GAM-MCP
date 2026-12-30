@@ -92,6 +92,8 @@ orbiads auth login
 orbiads network info
 ```
 
+Already installed? Run `pipx upgrade orbiads-cli` or `pip install --upgrade orbiads-cli`. Version 2.0.0 changes how scripts confirm writes: read [Coming from 1.x](docs/install/cli.md#coming-from-1x) first.
+
 > [!IMPORTANT]
 > **Windows/macOS/Linux PATH Warning**: If you install the CLI via `pip` (especially with `--user`), ensure the Python scripts directory is added to your user `PATH`. Without this, your terminal and local AI agents (like Claude Code, Cursor, or Gemini) will fail to find or execute the `orbiads` command. See the [Troubleshooting section in the CLI Guide](docs/install/cli.md#troubleshooting) for quick setup commands.
 
